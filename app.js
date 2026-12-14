@@ -224,8 +224,18 @@ function undoLog(id,ts){
   save(n,prev);toast(`« ${t.name} » décoché`+(n.next&&ts===t.lastAt?` : prévu ${fmt(n.next)}`:''),()=>save(prev));
 }
 function snooze(id,d){const t=tasks.find(x=>x.id===id);if(!t)return;const prev={...t};save({...t,next:add(today(),d)},prev);toast('Reporté au '+fmt(add(today(),d)),()=>save(prev))}
-function close(){$('#layer .ov')?.remove()}
-function sheet(html){close();const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;o.onclick=e=>{if(e.target===o)close()};$('#layer').prepend(o);return o}
+/* ---------- bouton retour du téléphone ---------- */
+const H=GAS&&google.script.history?{push:()=>google.script.history.push({m:1}),on:f=>google.script.history.setChangeHandler(f)}
+  :{push:()=>history.pushState({m:1},''),on:f=>addEventListener('popstate',f)};
+let sheetPushed=false,tabPushed=false,ignorePop=0;
+const back=()=>{ignorePop++;try{history.back()}catch(e){ignorePop--}};
+H.on(()=>{
+  if(ignorePop){ignorePop--;return}
+  if($('#layer .ov')){sheetPushed=false;$('#layer .ov').remove();if(backToManage){backToManage=false;manage()}return}
+  if(tabPushed){tabPushed=false;tab='jour';render()}
+});
+function close(){if(!$('#layer .ov'))return;$('#layer .ov').remove();if(sheetPushed){sheetPushed=false;back()}}
+function sheet(html){const had=$('#layer .ov');if(had)had.remove();else if(!sheetPushed){try{H.push();sheetPushed=true}catch(e){}}const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;o.onclick=e=>{if(e.target===o)close()};$('#layer').prepend(o);return o}
 function open(id){
   backToManage=false;
   const t=tasks.find(x=>x.id===id);if(!t)return;
@@ -234,7 +244,7 @@ function open(id){
   <div class="menu">${names.a||names.b?`<div class="two"><button class="go" data-x="a">Fait par ${esc(nm('a'))}</button><button class="go" data-x="b">Fait par ${esc(nm('b'))}</button></div><button class="go" data-x="ab">Fait tous les deux</button>`:'<button class="go" data-x="done">C\'est fait</button>'}
   ${t.kind!=='need'?'<div class="two"><button data-x="s1">Plutôt demain</button><button data-x="s3">Dans 3 jours</button></div>':''}
   <button data-x="edit">Modifier</button></div>`);
-  o.querySelector('.menu').onclick=e=>{const x=e.target.closest('button')?.dataset.x;if(!x)return;close();
+  o.querySelector('.menu').onclick=e=>{const x=e.target.closest('button')?.dataset.x;if(!x)return;if(x!=='edit')close();
     if(x==='a'||x==='b'||x==='ab')done(id,x);if(x==='done')done(id);if(x==='s1')snooze(id,1);if(x==='s3')snooze(id,3);if(x==='edit')editor(id)};
 }
 function editor(id,cat0){
@@ -254,7 +264,7 @@ function editor(id,cat0){
   const k=o.querySelector('#e3');const showK=()=>{for(const d of o.querySelectorAll('[data-k]'))d.hidden=!d.dataset.k.split(' ').includes(k.value)};k.onchange=showK;showK();
   const del=o.querySelector('[data-del]');
   if(del)del.onclick=async()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent='Sûr ? Toucher encore pour supprimer';return}
-    close();tasks=tasks.filter(x=>x.id!==id);render();if(backToManage)manage();try{apply(await call('deleteTask',id));toast('Tâche supprimée')}catch(e){toast('Pas de connexion, réessayez.');refresh()}};
+    const bm=backToManage;if(!bm)close();tasks=tasks.filter(x=>x.id!==id);render();if(bm)manage();try{apply(await call('deleteTask',id));toast('Tâche supprimée')}catch(e){toast('Pas de connexion, réessayez.');refresh()}};
   o.querySelector('#ed').onsubmit=e=>{e.preventDefault();
     const g=s=>o.querySelector(s).value.trim();const kind=k.value;
     const n={...t,id:id||'t'+Date.now().toString(36),name:g('#e1'),cat:g('#e2'),kind,who:g('#e7'),
@@ -263,7 +273,7 @@ function editor(id,cat0){
     if(kind==='every')n.every=Math.max(1,parseInt(g('#e4'))||1);
     if(kind==='week')n.days=[...o.querySelectorAll('.days input:checked')].map(i=>+i.value);
     if(kind==='season'){n.windows=g('#e5').split('\n').map(l=>l.match(/(\d{1,2})\/(\d{1,2})\D+(\d{1,2})\/(\d{1,2})/)).filter(Boolean).map(m=>[pad(m[2])+'-'+pad(m[1]),pad(m[4])+'-'+pad(m[3])]);if(g('#e5')!==(t.windows||[]).map(w=>w.map(s=>s.slice(3)+'/'+s.slice(0,2)).join(' au ')).join('\n'))n.label=''}
-    if(!n.name)return;close();save(n,id?{...t}:null);if(backToManage)manage();
+    if(!n.name)return;const bm=backToManage;if(!bm)close();save(n,id?{...t}:null);if(bm)manage();
   };
 }
 let backToManage=false;
@@ -307,7 +317,10 @@ document.addEventListener('click',e=>{
   else if('manage' in d)manage();
   else if('all' in d){showAll=!showAll;render()}
   else if(d.room){room=room===d.room?'':d.room;render()}
-  else if(d.tab){tab=d.tab;local.set('tab',tab);render()}
+  else if(d.tab){const t=d.tab;if(t===tab)return;
+    if(t!=='jour'&&!tabPushed){try{H.push();tabPushed=true}catch(e){}}
+    else if(t==='jour'&&tabPushed){tabPushed=false;back()}
+    tab=t;render()}
   else if(d.undo){if(!d.sure){d.sure=1;b.textContent='Sûr ?';b.classList.add('sure');return}b.disabled=true;undoLog(d.undo,+d.ts)}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
