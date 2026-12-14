@@ -31,6 +31,8 @@ h1{font-size:clamp(20px,5.5vw,26px);line-height:1.1;margin:0 0 4px;font-weight:9
 .room .ic{width:30px;height:30px;border-radius:10px;background:var(--card);display:grid;place-items:center;color:var(--c);grid-row:span 2}
 .room b{font-weight:900;line-height:1.15;font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:4px;min-width:0}.room b small{font-size:13px}
 .room small{color:var(--soft);font-weight:800}
+.rh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:12px 4px 0;font-size:13px;color:var(--soft);font-weight:700}.rh b{color:var(--ink);font-weight:900;font-size:14px}
+.rooms{margin-top:6px!important}
 .mini{height:6px;border-radius:9px;background:var(--card);overflow:hidden}.mini span{display:block;height:100%;border-radius:9px}
 main{padding-bottom:180px}
 h2{font-size:18px;margin:24px 4px 10px;font-weight:900;display:flex;gap:8px;align-items:baseline}
