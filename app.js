@@ -254,17 +254,21 @@ function undoLog(id,ts){
 }
 function snooze(id,d){const t=tasks.find(x=>x.id===id);if(!t)return;const prev={...t};save({...t,next:add(today(),d)},prev);toast('Reporté au '+fmt(add(today(),d)),()=>save(prev))}
 /* ---------- bouton retour du téléphone ---------- */
-const H=GAS&&google.script.history?{push:()=>google.script.history.push({m:1}),on:f=>google.script.history.setChangeHandler(f)}
-  :{push:()=>history.pushState({m:1},''),on:f=>addEventListener('popstate',f)};
-let sheetPushed=false,tabPushed=false,ignorePop=0;
-const back=()=>{ignorePop++;try{history.back()}catch(e){ignorePop--}};
-H.on(()=>{
-  if(ignorePop){ignorePop--;return}
-  if($('#layer .ov')){sheetPushed=false;$('#layer .ov').remove();if(backToManage){backToManage=false;manage()}return}
-  if(tabPushed){tabPushed=false;tab='jour';render()}
+// Chaque entrée d'historique porte un niveau : 0 = Aujourd'hui, 1 = autre onglet, 2 = fiche ouverte.
+// Au retour, on remet l'écran au niveau indiqué : rien ne peut se décaler.
+const H=GAS&&google.script.history?{push:l=>google.script.history.push({lv:l}),on:f=>google.script.history.setChangeHandler(e=>f(e&&e.state))}
+  :{push:l=>history.pushState({lv:l},''),on:f=>addEventListener('popstate',e=>f(e.state))};
+let lv=0,hasTab=false;
+const push=l=>{try{H.push(l);lv=l}catch(e){}};
+const back=()=>{try{history.back()}catch(e){}};
+H.on(st=>{
+  const L=+(st&&st.lv)||0;lv=L;hasTab=L>=1;
+  const ov=$('#layer .ov');
+  if(L<2&&ov){ov.remove();if(backToManage){backToManage=false;manage();return}}
+  if(L<1&&tab!=='jour'){tab='jour';render()}
 });
-function close(){if(!$('#layer .ov'))return;$('#layer .ov').remove();if(sheetPushed){sheetPushed=false;back()}}
-function sheet(html){const had=$('#layer .ov');if(had)had.remove();else if(!sheetPushed){try{H.push();sheetPushed=true}catch(e){}}const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;o.onclick=e=>{if(e.target===o)close()};$('#layer').prepend(o);return o}
+function close(){const ov=$('#layer .ov');if(!ov)return;ov.remove();if(lv===2){lv=hasTab?1:0;back()}}
+function sheet(html){const had=$('#layer .ov');if(had)had.remove();else if(lv<2)push(2);const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;o.onclick=e=>{if(e.target===o)close()};$('#layer').prepend(o);return o}
 function open(id){
   backToManage=false;
   const t=tasks.find(x=>x.id===id);if(!t)return;
@@ -349,8 +353,8 @@ document.addEventListener('click',e=>{
   else if('all' in d){showAll=!showAll;render()}
   else if(d.room){room=room===d.room?'':d.room;render()}
   else if(d.tab){const t=d.tab;if(t===tab)return;
-    if(t!=='jour'&&!tabPushed){try{H.push();tabPushed=true}catch(e){}}
-    else if(t==='jour'&&tabPushed){tabPushed=false;back()}
+    if(t!=='jour'&&!hasTab){push(1);hasTab=true}
+    else if(t==='jour'&&hasTab){hasTab=false;lv=0;back()}
     tab=t;render()}
   else if(d.undo){if(!d.sure){d.sure=1;b.textContent='Sûr ?';b.classList.add('sure');return}b.disabled=true;undoLog(d.undo,+d.ts)}
 });
