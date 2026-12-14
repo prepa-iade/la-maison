@@ -25,6 +25,8 @@ iframe{display:block;border:0;width:100%;height:100%}
 <iframe id="app" title="La maison" src="https://script.google.com/macros/s/AKfycbw4V1oKDNbNCe0cyOXK0XcjosAZtdqL2YDA9j43lTwAfeSWxm10QFbO3h8YzCpx1CzCgw/exec"></iframe>
 <script>
 document.getElementById('app').addEventListener('load',()=>{const s=document.getElementById('splash');s.style.opacity=0;setTimeout(()=>s.remove(),500)});
+addEventListener('message',e=>{const d=e.data;if(!d||d.maison!=='fond'||!/^rgba?\([\d., ]+\)$/.test(d.bg))return;
+  document.documentElement.style.background=document.body.style.background=d.bg;document.querySelector('meta[name=theme-color]').content=d.bg});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

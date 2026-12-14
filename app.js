@@ -45,6 +45,10 @@ const add=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
 const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const fmt=s=>parse(s).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
 const local={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function setTheme(t){if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;
+  try{const bg=getComputedStyle(document.body).backgroundColor;window.top.postMessage({maison:'fond',bg},'*')}catch(e){}}
+setTheme(local.get('theme')||'');
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!local.get('theme'))setTheme('')})}catch(e){}
 
 /* ---------- stockage : Google Apps Script, ou aperçu local ---------- */
 const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
@@ -250,8 +254,11 @@ function settings(){
   <label for="nb">Prénom 2</label><input id="nb" value="${esc(names.b)}" placeholder="Prénom" autocomplete="off">
   <label>Ce téléphone est celui de</label><div class="seg" id="meSeg">${['a','b'].map(p=>`<button type="button" data-p="${p}" aria-pressed="${me===p}">${esc(nm(p))}</button>`).join('')}</div>
   <p class="note">Sert à noter qui a fait quoi quand on coche. Pour mettre l'appli sur l'écran d'accueil : sur iPhone, Partager puis « Sur l'écran d'accueil » ; sur Android, menu ⋮ puis « Ajouter à l'écran d'accueil ».</p>
+  <label>Thème</label><div class="seg" id="thSeg">${[['','Auto'],['jour','Jour'],['nuit','Nuit']].map(([k,l])=>`<button type="button" data-t="${k}" aria-pressed="${(local.get('theme')||'')===k}">${l}</button>`).join('')}</div>
+  <p class="note">Auto suit le réglage du téléphone.</p>
   <div class="foot"><button class="btn main">Enregistrer</button></div></form>`);
   o.querySelector('#meSeg').onclick=e=>{const p=e.target.closest('button')?.dataset.p;if(!p)return;me=me===p?'':p;for(const b of o.querySelectorAll('#meSeg button'))b.setAttribute('aria-pressed',b.dataset.p===me)};
+  o.querySelector('#thSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;local.set('theme',t);setTheme(t);for(const x of o.querySelectorAll('#thSeg button'))x.setAttribute('aria-pressed',x.dataset.t===t)};
   o.querySelector('#st').onsubmit=async e=>{e.preventDefault();local.set('me',me);
     const n={a:o.querySelector('#na').value.trim(),b:o.querySelector('#nb').value.trim()};close();
     if(n.a!==names.a||n.b!==names.b){names=n;render();try{apply(await call('saveNames',n))}catch(err){toast('Pas de connexion, réessayez.')}}else render()};

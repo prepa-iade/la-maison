@@ -4,7 +4,9 @@
 --line:light-dark(#ebe7f6,#322e55);--brand:#7b6cf6;--sun:#ffcf5c;--late:light-dark(#f0645a,#ff8a80);--ok:#3cc796;--track:light-dark(#efedf6,#2e2a50);
 --Linge:#5b8def;--Linge-bg:light-dark(#e3ecff,#26335c);--Repas:#f08a3c;--Repas-bg:light-dark(#ffeadb,#4a3022);--Ménage:#27a776;--Ménage-bg:light-dark(#daf6ea,#1d4234)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+html{height:100%;overflow:hidden}
+:root[data-theme=jour]{color-scheme:light}:root[data-theme=nuit]{color-scheme:dark}
+body{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
@@ -34,7 +36,7 @@ h1{font-size:clamp(20px,5.5vw,26px);line-height:1.1;margin:0 0 4px;font-weight:9
 .rh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:12px 4px 0;font-size:13px;color:var(--soft);font-weight:700}.rh b{color:var(--ink);font-weight:900;font-size:14px}
 .rooms{margin-top:6px!important}
 .mini{height:6px;border-radius:9px;background:var(--card);overflow:hidden}.mini span{display:block;height:100%;border-radius:9px}
-main{padding-bottom:180px}
+main.wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 h2{font-size:18px;margin:24px 4px 10px;font-weight:900;display:flex;gap:8px;align-items:baseline}
 h2 small{color:var(--soft);font-weight:800;font-size:15px}
 .list{display:grid;gap:10px}
