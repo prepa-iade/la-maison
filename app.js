@@ -1,5 +1,5 @@
 // La maison : interface, chargée par le script Google.
-document.body.innerHTML="<header class=\"wrap\">\n  <div class=\"top\"><span class=\"brand\"><svg class=\"logo\" width=\"40\" height=\"40\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><rect width=\"48\" height=\"48\" rx=\"14\" fill=\"#7b6cf6\"/><path d=\"M12 23.5L24 13l12 10.5V35a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2z\" fill=\"#fff\"/><rect x=\"20.5\" y=\"27\" width=\"7\" height=\"10\" rx=\"1.5\" fill=\"#7b6cf6\"/><path d=\"M35.5 7l1.3 3.4 3.4 1.3-3.4 1.3-1.3 3.4-1.3-3.4-3.4-1.3 3.4-1.3z\" fill=\"#ffcf5c\"/></svg><span><b>La maison</b><span class=\"hello\" id=\"hello\"></span></span></span>\n    <button class=\"gear\" data-set aria-label=\"Réglages\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></button></div>\n  <div class=\"hero\"><div class=\"ring\" id=\"ring\"></div><div><h1 id=\"title\">La maison</h1><div class=\"sub\" id=\"sub\"></div></div></div>\n  <p class=\"rh\"><b>Par catégorie</b><span>touche pour filtrer</span></p>\n  <div class=\"rooms\" id=\"rooms\"></div>\n</header>\n<div class=\"wrap\"><div class=\"tabs\" id=\"tabs\" role=\"tablist\"></div></div>\n<main class=\"wrap\" id=\"main\"><div class=\"status\">Chargement…</div></main>\n<button class=\"fab\" data-new aria-label=\"Ajouter une tâche\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg></button>\n<div id=\"layer\"></div>\n";
+document.body.innerHTML="<header class=\"wrap\">\n  <div class=\"top\"><span class=\"brand\"><svg class=\"logo\" width=\"40\" height=\"40\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><rect width=\"48\" height=\"48\" rx=\"14\" fill=\"#7b6cf6\"/><path d=\"M12 23.5L24 13l12 10.5V35a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2z\" fill=\"#fff\"/><rect x=\"20.5\" y=\"27\" width=\"7\" height=\"10\" rx=\"1.5\" fill=\"#7b6cf6\"/><path d=\"M35.5 7l1.3 3.4 3.4 1.3-3.4 1.3-1.3 3.4-1.3-3.4-3.4-1.3 3.4-1.3z\" fill=\"#ffcf5c\"/></svg><span><b>La maison</b><span class=\"hello\" id=\"hello\"></span></span></span>\n    <span style=\"display:flex;gap:8px\"><button class=\"gear\" data-manage aria-label=\"Toutes les tâches\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><path d=\"M9 6h11M9 12h11M9 18h11\"/><circle cx=\"4.5\" cy=\"6\" r=\"1.2\"/><circle cx=\"4.5\" cy=\"12\" r=\"1.2\"/><circle cx=\"4.5\" cy=\"18\" r=\"1.2\"/></svg></button><button class=\"gear\" data-set aria-label=\"Réglages\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></button></span></div>\n  <div class=\"hero\"><div class=\"ring\" id=\"ring\"></div><div><h1 id=\"title\">La maison</h1><div class=\"sub\" id=\"sub\"></div></div></div>\n  <p class=\"rh\"><b>Par catégorie</b><span>touche pour filtrer</span></p>\n  <div class=\"rooms\" id=\"rooms\"></div>\n</header>\n<div class=\"wrap\"><div class=\"tabs\" id=\"tabs\" role=\"tablist\"></div></div>\n<main class=\"wrap\" id=\"main\"><div class=\"status\">Chargement…</div></main>\n<button class=\"fab\" data-new aria-label=\"Ajouter une tâche\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg></button>\n<div id=\"layer\"></div>\n";
 {
 /* ---------- tâches de départ (aucune attribution) ---------- */
 const SEED=[
@@ -227,6 +227,7 @@ function snooze(id,d){const t=tasks.find(x=>x.id===id);if(!t)return;const prev={
 function close(){$('#layer .ov')?.remove()}
 function sheet(html){close();const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;o.onclick=e=>{if(e.target===o)close()};$('#layer').prepend(o);return o}
 function open(id){
+  backToManage=false;
   const t=tasks.find(x=>x.id===id);if(!t)return;
   const last=t.lastAt?`Dernière fois : ${fmt(ymd(new Date(t.lastAt)))}${t.lastBy?' par '+nm(t.lastBy):''}`:'Pas encore faite ici';
   const o=sheet(`<h3>${esc(t.name)}</h3><div class="note">${esc(freq(t))} · ${esc(last)}</div>
@@ -236,8 +237,8 @@ function open(id){
   o.querySelector('.menu').onclick=e=>{const x=e.target.closest('button')?.dataset.x;if(!x)return;close();
     if(x==='a'||x==='b'||x==='ab')done(id,x);if(x==='done')done(id);if(x==='s1')snooze(id,1);if(x==='s3')snooze(id,3);if(x==='edit')editor(id)};
 }
-function editor(id){
-  const t=id?tasks.find(x=>x.id===id):{name:'',cat:'Ménage',kind:'every',every:7,who:'',next:today(),vars:[]};if(!t)return;
+function editor(id,cat0){
+  const t=id?tasks.find(x=>x.id===id):{name:'',cat:cat0||'Ménage',kind:'every',every:7,who:'',next:today(),vars:[]};if(!t)return;
   const cats=[...new Set(CATS.concat(tasks.map(x=>x.cat)))];
   const o=sheet(`<h3>${id?'Modifier':'Nouvelle tâche'}</h3><form id="ed">
   <label for="e1">Tâche</label><input id="e1" required value="${esc(t.name)}">
@@ -253,7 +254,7 @@ function editor(id){
   const k=o.querySelector('#e3');const showK=()=>{for(const d of o.querySelectorAll('[data-k]'))d.hidden=!d.dataset.k.split(' ').includes(k.value)};k.onchange=showK;showK();
   const del=o.querySelector('[data-del]');
   if(del)del.onclick=async()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent='Sûr ? Toucher encore pour supprimer';return}
-    close();tasks=tasks.filter(x=>x.id!==id);render();try{apply(await call('deleteTask',id));toast('Tâche supprimée')}catch(e){toast('Pas de connexion, réessayez.');refresh()}};
+    close();tasks=tasks.filter(x=>x.id!==id);render();if(backToManage)manage();try{apply(await call('deleteTask',id));toast('Tâche supprimée')}catch(e){toast('Pas de connexion, réessayez.');refresh()}};
   o.querySelector('#ed').onsubmit=e=>{e.preventDefault();
     const g=s=>o.querySelector(s).value.trim();const kind=k.value;
     const n={...t,id:id||'t'+Date.now().toString(36),name:g('#e1'),cat:g('#e2'),kind,who:g('#e7'),
@@ -262,8 +263,24 @@ function editor(id){
     if(kind==='every')n.every=Math.max(1,parseInt(g('#e4'))||1);
     if(kind==='week')n.days=[...o.querySelectorAll('.days input:checked')].map(i=>+i.value);
     if(kind==='season'){n.windows=g('#e5').split('\n').map(l=>l.match(/(\d{1,2})\/(\d{1,2})\D+(\d{1,2})\/(\d{1,2})/)).filter(Boolean).map(m=>[pad(m[2])+'-'+pad(m[1]),pad(m[4])+'-'+pad(m[3])]);if(g('#e5')!==(t.windows||[]).map(w=>w.map(s=>s.slice(3)+'/'+s.slice(0,2)).join(' au ')).join('\n'))n.label=''}
-    if(!n.name)return;close();save(n,id?{...t}:null);
+    if(!n.name)return;close();save(n,id?{...t}:null);if(backToManage)manage();
   };
+}
+let backToManage=false;
+function manage(){
+  backToManage=false;const td=today();
+  const cats=[...new Set(CATS.concat(tasks.map(x=>x.cat)))];
+  const when=t=>t.kind==='need'?'':!t.next?'':t.next<td?' · en retard':t.next===td?' · aujourd\'hui':' · '+fmt(t.next);
+  const o=sheet(`<h3>Toutes les tâches</h3><div class="note">${tasks.length} tâches. Touche une tâche pour la modifier ou la supprimer.</div><div class="mg">`+
+    cats.map(c=>{const arr=tasks.filter(t=>t.cat===c).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+      return `<h4 style="${cv(c)}"><span class="chip">${icon(c,18)}</span>${esc(c)} <small>${arr.length}</small></h4>`+
+      arr.map(t=>`<button class="mrow" data-medit="${esc(t.id)}"><b>${esc(t.name)}</b><span>${esc(freq(t))}${esc(when(t))}</span></button>`).join('')+
+      `<button class="madd" data-madd="${esc(c)}">+ Ajouter dans ${esc(c)}</button>`}).join('')+
+    `</div><div class="foot"><button class="btn" data-mclose>Fermer</button></div>`);
+  o.onclick=e=>{if(e.target===o){close();return}const b=e.target.closest('button');if(!b)return;
+    if('mclose' in b.dataset)close();
+    else if(b.dataset.medit){editor(b.dataset.medit);backToManage=true}
+    else if(b.dataset.madd){editor(null,b.dataset.madd);backToManage=true}};
 }
 function settings(){
   const o=sheet(`<h3>Réglages</h3><form id="st">
@@ -285,8 +302,9 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.done){b.disabled=true;done(d.done)}
   else if(d.open)open(d.open);
-  else if('new' in d)editor(null);
+  else if('new' in d){backToManage=false;editor(null)}
   else if('set' in d)settings();
+  else if('manage' in d)manage();
   else if('all' in d){showAll=!showAll;render()}
   else if(d.room){room=room===d.room?'':d.room;render()}
   else if(d.tab){tab=d.tab;local.set('tab',tab);render()}
