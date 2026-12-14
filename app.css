@@ -20,6 +20,7 @@ header{padding:18px 0 4px}
 h1{font-size:clamp(24px,6vw,30px);line-height:1.1;margin:0 0 6px;font-weight:900}
 .sub{color:var(--soft);font-weight:700;font-size:15px}
 .tabs{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;gap:6px;padding:12px 0 8px;overflow-x:auto;scrollbar-width:none}
+.fab[hidden]{display:none}
 .tabs button{flex:1 0 auto;border:0;background:var(--card);border-radius:16px;min-height:46px;padding:0 14px;font-weight:800;color:var(--soft);display:flex;gap:6px;align-items:center;justify-content:center}
 .tabs button[aria-selected=true]{background:var(--brand);color:#fff}
 .tabs i{font-style:normal;background:var(--late);color:#fff;border-radius:99px;font-size:12px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px}
