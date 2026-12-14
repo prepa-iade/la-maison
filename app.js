@@ -294,7 +294,26 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
-function apply(st){if(!st)return;tasks=st.tasks||[];names=st.names||names;loaded=true;if(!$('#layer .ov'))render()}
+function apply(st){if(!st)return;tasks=st.tasks||[];names=st.names||names;loaded=true;if(!$('#layer .ov'))render();ajouts()}
+// Tâches ajoutées après coup : ajoutées une seule fois, si aucune n'existe encore.
+const AJOUTS=[['ajouts-cuisine-1',[
+  ['microondes','Nettoyer le micro-ondes','Ménage',{kind:'every',every:30,label:'une fois par mois'},3],
+  ['four','Pyrolyse du four','Ménage',{kind:'every',every:182,label:'deux fois par an'},20],
+  ['detartrage','Détartrer la machine à café et la bouilloire','Ménage',{kind:'every',every:30,label:'une fois par mois'},7],
+  ['grillepain','Vider et nettoyer le grille-pain','Ménage',{kind:'every',every:15,label:'tous les 15 jours'},5]]]];
+let ajoutEnCours=false;
+async function ajouts(){
+  if(ajoutEnCours)return;
+  for(const [k,list] of AJOUTS){
+    if(local.get(k))continue;
+    if(list.some(([id])=>tasks.some(t=>t.id===id))){local.set(k,'1');continue}
+    ajoutEnCours=true;const td=today();
+    try{let st;for(const [id,name,cat,o,off] of list){const t={id,name,cat,who:'',vars:[],vi:0,check:false,...o,next:add(td,off)};tasks.push(t);st=await call('saveTask',t)}
+      local.set(k,'1');ajoutEnCours=false;apply(st)}
+    catch(e){ajoutEnCours=false}
+    return;
+  }
+}
 let busy=false;
 async function refresh(){
   if(busy)return;busy=true;
