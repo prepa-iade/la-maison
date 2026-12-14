@@ -1,5 +1,5 @@
 // La maison : interface, chargée par le script Google.
-document.body.innerHTML="<header class=\"wrap\">\n  <div class=\"top\"><span class=\"brand\"><svg class=\"logo\" width=\"40\" height=\"40\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><rect width=\"48\" height=\"48\" rx=\"14\" fill=\"#7b6cf6\"/><path d=\"M12 23.5L24 13l12 10.5V35a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2z\" fill=\"#fff\"/><rect x=\"20.5\" y=\"27\" width=\"7\" height=\"10\" rx=\"1.5\" fill=\"#7b6cf6\"/><path d=\"M35.5 7l1.3 3.4 3.4 1.3-3.4 1.3-1.3 3.4-1.3-3.4-3.4-1.3 3.4-1.3z\" fill=\"#ffcf5c\"/></svg><span><b>La maison</b><span class=\"hello\" id=\"hello\"></span></span></span>\n    <span style=\"display:flex;gap:8px\"><button class=\"gear\" data-manage aria-label=\"Toutes les tâches\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><path d=\"M9 6h11M9 12h11M9 18h11\"/><circle cx=\"4.5\" cy=\"6\" r=\"1.2\"/><circle cx=\"4.5\" cy=\"12\" r=\"1.2\"/><circle cx=\"4.5\" cy=\"18\" r=\"1.2\"/></svg></button><button class=\"gear\" data-set aria-label=\"Réglages\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></button></span></div>\n  <div class=\"hero\"><div class=\"ring\" id=\"ring\"></div><div><h1 id=\"title\">La maison</h1><div class=\"sub\" id=\"sub\"></div></div></div>\n  <p class=\"rh\"><b>Par catégorie</b><span>touche pour filtrer</span></p>\n  <div class=\"rooms\" id=\"rooms\"></div>\n</header>\n<div class=\"wrap\"><div class=\"tabs\" id=\"tabs\" role=\"tablist\"></div></div>\n<main class=\"wrap\" id=\"main\"><div class=\"status\">Chargement…</div></main>\n<button class=\"fab\" data-new aria-label=\"Ajouter une tâche\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg></button>\n<div id=\"layer\"></div>\n";
+document.body.innerHTML="<header class=\"wrap\">\n  <div class=\"top\"><span class=\"brand\"><svg class=\"logo\" width=\"40\" height=\"40\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><rect width=\"48\" height=\"48\" rx=\"14\" fill=\"#7b6cf6\"/><path d=\"M12 23.5L24 13l12 10.5V35a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2z\" fill=\"#fff\"/><rect x=\"20.5\" y=\"27\" width=\"7\" height=\"10\" rx=\"1.5\" fill=\"#7b6cf6\"/><path d=\"M35.5 7l1.3 3.4 3.4 1.3-3.4 1.3-1.3 3.4-1.3-3.4-3.4-1.3 3.4-1.3z\" fill=\"#ffcf5c\"/></svg><span><b>La maison</b><span class=\"hello\" id=\"hello\"></span></span></span>\n    <span style=\"display:flex;gap:8px\"><button class=\"gear\" data-manage aria-label=\"Toutes les tâches\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><path d=\"M9 6h11M9 12h11M9 18h11\"/><circle cx=\"4.5\" cy=\"6\" r=\"1.2\"/><circle cx=\"4.5\" cy=\"12\" r=\"1.2\"/><circle cx=\"4.5\" cy=\"18\" r=\"1.2\"/></svg></button><button class=\"gear\" data-set aria-label=\"Réglages\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></button></span></div>\n  <div class=\"hero\"><div class=\"ring\" id=\"ring\"></div><div><h1 id=\"title\">La maison</h1><div class=\"sub\" id=\"sub\"></div></div></div>\n  <div class=\"meteo\" id=\"meteo\"></div>\n  <p class=\"rh\"><b>Par catégorie</b><span>touche pour filtrer</span></p>\n  <div class=\"rooms\" id=\"rooms\"></div>\n</header>\n<div class=\"wrap\"><div class=\"tabs\" id=\"tabs\" role=\"tablist\"></div></div>\n<main class=\"wrap\" id=\"main\"><div class=\"status\">Chargement…</div></main>\n<button class=\"fab\" data-new aria-label=\"Ajouter une tâche\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg></button>\n<div id=\"layer\"></div>\n";
 {
 /* ---------- tâches de départ (aucune attribution) ---------- */
 const SEED=[
@@ -62,7 +62,7 @@ const call=(fn,...a)=>new Promise((ok,ko)=>{
   local.set('demo',JSON.stringify(st));setTimeout(()=>ok(st),150);
 });
 
-let tasks=[],names={a:'',b:''},loaded=false,showAll=false,me=local.get('me')||'';
+let meteo={},tasks=[],names={a:'',b:''},loaded=false,showAll=false,me=local.get('me')||'';
 const nm=p=>p==='ab'?nm('a')+' et '+nm('b'):names[p]||(p==='a'?'Personne 1':'Personne 2');
 
 function nextAfter(t,from){
@@ -82,6 +82,11 @@ function buildSeed(){
     else t.next=nextAfter(t,add(td,-1));
     return t});
 }
+const POIDS={machine:1,etendre:1,plier:2,draps:2,serviettes:1,repassage:3,menus:2,liste:2,courses:3,repas:3,lv:1,
+  serpi:2,vitres:3,frigo:3,poele:2,douche:3,robinets:1,wc:2,voiture:3,cargo:2,velogris:1,terrasse:3,etageres:2,tiroirs:2,
+  poubelles:1,conteneur:1,verre:1,microondes:1,four:1,detartrage:1,grillepain:1};
+const poids=t=>+t.poids||POIDS[t.id]||2;
+const PN={1:'léger',2:'moyen',3:'lourd'};
 function freq(t){
   if(t.label)return t.label;
   if(t.kind==='every')return t.every==1?'tous les jours':`tous les ${t.every} jours`;
@@ -136,11 +141,14 @@ function period(t){
 function bilan(all){
   const ev=[];for(const t of all){if(room&&t.cat!==room)continue;for(const [ts,by] of (t.log||(t.lastAt?[[t.lastAt,t.lastBy]]:[])))ev.push({ts,by,t})}
   ev.sort((a,b)=>b.ts-a.ts);
-  const td=today(),wk=Date.now()-7*864e5,w=ev.filter(e=>e.ts>=wk);
-  const per=CATS.map(c=>[c,w.filter(e=>e.t.cat===c).length]);
+  const td=today(),mo=Date.now()-30*864e5;
+  const pt={a:0,b:0};for(const e of ev){if(e.ts<mo)continue;const w=poids(e.t);if(e.by==='a'||e.by==='b')pt[e.by]+=w;else if(e.by==='ab'){pt.a+=w/2;pt.b+=w/2}}
+  const tot=pt.a+pt.b,pa=tot?Math.round(pt.a/tot*100):50;
   let h=room?`<p class="note" style="margin:6px 4px 0">Seulement : ${esc(room)} · <button class="more" style="display:inline;width:auto;min-height:0;margin:0;border:0;padding:0;text-decoration:underline" data-room="${room}">tout afficher</button></p>`:'';
-  h+=`<div class="hero" style="grid-template-columns:1fr;margin-top:10px"><div><h1 style="margin:0">${w.length} tâche${w.length>1?'s':''} faite${w.length>1?'s':''}</h1><div class="sub">ces 7 derniers jours</div></div>
-   <div class="rooms" style="margin:0">${per.map(([c,n])=>`<div class="room" style="${cv(c)}"><span class="ic">${icon(c,22)}</span><b>${n}</b><small>${c}</small></div>`).join('')}</div></div>`;
+  const msg=!tot?'Pas encore assez de tâches cochées avec un prénom.':pa>=40&&pa<=60?'C\'est plutôt équilibré.':`Ce mois-ci, un peu plus porté par ${esc(nm(pa>60?'a':'b'))}.`;
+  h+=`<div class="hero" style="grid-template-columns:1fr;margin-top:10px"><div><h1 style="margin:0;font-size:20px">Répartition de l'effort</h1><div class="sub">30 derniers jours · ${msg}</div></div>
+   ${tot?`<div class="split"><span style="width:${pa}%;background:var(--brand)"></span><span style="width:${100-pa}%;background:var(--Repas)"></span></div><div class="splitn"><span><i style="background:var(--brand)"></i>${esc(nm('a'))}</span><span>${esc(nm('b'))}<i style="background:var(--Repas)"></i></span></div>`:''}
+   <div class="note" style="font-size:13px">Chaque tâche compte selon son effort : légère, moyenne ou lourde (modifiable dans la tâche). « Tous les deux » compte pour moitié chacun.</div></div>`;
   if(!ev.length)return h+'<div class="calm" style="margin-top:14px">Rien n\'a encore été coché. Chaque tâche faite apparaîtra ici.</div>';
   const days={};for(const e of ev.slice(0,300)){const d=ymd(new Date(e.ts));(days[d]??=[]).push(e)}
   for(const [d,arr] of Object.entries(days)){
@@ -148,6 +156,26 @@ function bilan(all){
     h+=`<h2 style="text-transform:capitalize">${esc(lab)} <small>${arr.length}</small></h2><div class="list">`+arr.map(e=>`<div class="task" style="${cv(e.t.cat)}"><span class="chip">${icon(e.t.cat)}</span><span><span class="name">${esc(e.t.name)}</span><span class="meta" style="margin-top:4px"><span>${new Date(e.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span>${e.by?`<span>${esc(nm(e.by))}</span>`:''}</span></span><button class="undo" data-undo="${esc(e.t.id)}" data-ts="${e.ts}">Annuler</button></div>`).join('')+'</div>';
   }
   return h;
+}
+const MT={aide:['Besoin d\'aide','var(--late)','Besoin d\'un coup de main'],ok:['Ça va','var(--sun)','Ça va'],dispo:['Dispo','var(--ok)','Dispo pour en faire plus']};
+const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<60?'à l\'instant':m<1440?'il y a '+Math.round(m/60)+' h':'il y a '+Math.round(m/1440)+' j'};
+const vivant=x=>x&&x.etat&&Date.now()-x.at<3*864e5;
+function meteoHtml(){
+  const row=(p,mine)=>{const x=meteo[p];const v=vivant(x);const lab=v?MT[x.etat][0]:(mine?'Comment tu te sens ?':'Pas de météo');
+    return `<button class="mt" ${mine?'data-meteo':''} ${mine?'':'tabindex="-1"'}><span class="dot" style="background:${v?MT[x.etat][1]:'var(--track)'}"></span><span><b>${esc(nm(p))}</b><small style="color:var(--ink)">${esc(lab)}</small>${v?`<small>${x.mot?'« '+esc(x.mot)+' » · ':''}${ago(x.at)}</small>`:''}</span></button>`};
+  if(!me)return `<button class="mt" data-set><span class="dot" style="background:var(--track)"></span><span><b>Météo du foyer</b><small>Indique à qui est ce téléphone dans les réglages pour partager ta météo.</small></span><em>régler</em></button>`;
+  return row(me,true)+row(me==='a'?'b':'a',false);
+}
+function meteoSheet(){
+  const x=meteo[me]||{};let et=vivant(x)?x.etat:'';
+  const o=sheet(`<h3>Ta météo</h3><div class="note">${esc(nm(me==='a'?'b':'a'))} la verra en haut de son écran. Elle s'efface au bout de 3 jours.</div>
+  <div class="seg" id="mSeg" style="flex-direction:column;margin-top:14px">${Object.entries(MT).map(([k,[,,l]])=>`<button type="button" data-m="${k}" aria-pressed="${et===k}">${l}</button>`).join('')}</div>
+  <label for="mMot">Un mot (facultatif)</label><input id="mMot" maxlength="80" value="${esc(vivant(x)?x.mot||'':'')}" placeholder="ex. grosse semaine au boulot">
+  <div class="foot"><button class="btn main" data-msave>Partager</button>${vivant(x)?'<button class="btn" data-mclear>Effacer ma météo</button>':''}</div>`);
+  o.querySelector('#mSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;et=b.dataset.m;for(const y of o.querySelectorAll('#mSeg button'))y.setAttribute('aria-pressed',y.dataset.m===et)};
+  const put=async v=>{close();const prev=meteo[me];meteo[me]=v;render();try{apply(await call('saveTask',v))}catch(e){meteo[me]=prev;render();toast('Pas de connexion, réessayez.')}};
+  o.querySelector('[data-msave]').onclick=()=>{if(!et){toast('Choisis comment tu te sens.');return}put({id:'_meteo_'+me,name:'Météo '+nm(me),cat:'_',kind:'need',who:me,etat:et,mot:o.querySelector('#mMot').value.trim(),at:Date.now()})};
+  const c=o.querySelector('[data-mclear]');if(c)c.onclick=()=>put({id:'_meteo_'+me,name:'Météo '+nm(me),cat:'_',kind:'need',who:me,etat:'',mot:'',at:Date.now()});
 }
 function todayView(all,td){
   const vis=all.filter(t=>!room||t.cat===room);
@@ -177,6 +205,7 @@ function render(){
   $('#title').textContent=!due.length?'Tout est fait pour aujourd\'hui':due.length===1?'Encore 1 tâche':'Encore '+due.length+' tâches';
   $('#sub').textContent=(nd?nd+(nd>1?' faites':' faite')+' aujourd\'hui':'Rien de coché aujourd\'hui')+(late?' · '+late+' en retard':'');
   $('#rooms').innerHTML=CATS.map(c=>{const n=due.filter(t=>t.cat===c).length;const d=all.filter(t=>t.cat===c&&doneT.has(t.id)).length;const q=n+d?d/(n+d):1;return `<button class="room" data-room="${c}" aria-pressed="${room===c}" style="${cv(c)}"><span class="ic">${icon(c,18)}</span><b>${c}<small>${n?n+' à faire':'fait'}</small></b><span class="mini"><span style="width:${q*100}%;background:var(--c)"></span></span></button>`}).join('');
+  $('#meteo').innerHTML=meteoHtml();
   $('#tabs').innerHTML=TABS.map(([k,l])=>{const n=k==='jour'?all.filter(t=>t.next&&t.next<=td&&(!room||t.cat===room)).length:0;return `<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${TIC[k]}${l}${n?`<i>${n}</i>`:''}</button>`}).join('');
   $('.fab').hidden=tab==='bilan';
   if(tab==='bilan'){$('#main').innerHTML=bilan(all);return}
@@ -259,6 +288,7 @@ function editor(id,cat0){
   <div data-k="season"><label for="e5">Périodes, une par ligne (ex. 15/03 au 31/05)</label><textarea id="e5" rows="3">${esc((t.windows||[]).map(w=>w.map(s=>s.slice(3)+'/'+s.slice(0,2)).join(' au ')).join('\n'))}</textarea></div>
   <div data-k="every week season"><label for="e8">Prochaine fois</label><input id="e8" type="date" value="${esc(t.next||'')}"></div>
   <label for="e7">Qui s'en occupe ?</label><select id="e7"><option value="">Celui ou celle qui peut</option>${['a','b'].map(p=>`<option value="${p}" ${t.who===p?'selected':''}>${esc(nm(p))}</option>`).join('')}</select>
+  <label for="e10">Effort</label><select id="e10">${[1,2,3].map(v=>`<option value="${v}" ${poids(t)===v?'selected':''}>${PN[v][0].toUpperCase()+PN[v].slice(1)}</option>`).join('')}</select>
   <label for="e9">À tour de rôle (facultatif, séparés par des virgules)</label><input id="e9" value="${esc((t.vars||[]).join(', '))}" placeholder="ex. chambre enfant, chambre parents">
   <div class="foot"><button class="btn main">Enregistrer</button>${id?'<button type="button" class="btn red" data-del>Supprimer la tâche</button>':''}</div></form>`);
   const k=o.querySelector('#e3');const showK=()=>{for(const d of o.querySelectorAll('[data-k]'))d.hidden=!d.dataset.k.split(' ').includes(k.value)};k.onchange=showK;showK();
@@ -267,7 +297,7 @@ function editor(id,cat0){
     const bm=backToManage;if(!bm)close();tasks=tasks.filter(x=>x.id!==id);render();if(bm)manage();try{apply(await call('deleteTask',id));toast('Tâche supprimée')}catch(e){toast('Pas de connexion, réessayez.');refresh()}};
   o.querySelector('#ed').onsubmit=e=>{e.preventDefault();
     const g=s=>o.querySelector(s).value.trim();const kind=k.value;
-    const n={...t,id:id||'t'+Date.now().toString(36),name:g('#e1'),cat:g('#e2'),kind,who:g('#e7'),
+    const n={...t,id:id||'t'+Date.now().toString(36),name:g('#e1'),cat:g('#e2'),kind,who:g('#e7'),poids:+g('#e10')||2,
       vars:g('#e9')?g('#e9').split(',').map(s=>s.trim()).filter(Boolean):[],next:kind==='need'?null:(g('#e8')||today())};
     if(n.kind!==t.kind||(kind==='every'&&+g('#e4')!==+t.every)||(kind==='week'))n.label='';
     if(kind==='every')n.every=Math.max(1,parseInt(g('#e4'))||1);
@@ -284,7 +314,7 @@ function manage(){
   const o=sheet(`<h3>Toutes les tâches</h3><div class="note">${tasks.length} tâches. Touche une tâche pour la modifier ou la supprimer.</div><div class="mg">`+
     cats.map(c=>{const arr=tasks.filter(t=>t.cat===c).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
       return `<h4 style="${cv(c)}"><span class="chip">${icon(c,18)}</span>${esc(c)} <small>${arr.length}</small></h4>`+
-      arr.map(t=>`<button class="mrow" data-medit="${esc(t.id)}"><b>${esc(t.name)}</b><span>${esc(freq(t))}${esc(when(t))}</span></button>`).join('')+
+      arr.map(t=>`<button class="mrow" data-medit="${esc(t.id)}"><b>${esc(t.name)}</b><span>${esc(freq(t))}${esc(when(t))} · ${PN[poids(t)]}</span></button>`).join('')+
       `<button class="madd" data-madd="${esc(c)}">+ Ajouter dans ${esc(c)}</button>`}).join('')+
     `</div><div class="foot"><button class="btn" data-mclose>Fermer</button></div>`);
   o.onclick=e=>{if(e.target===o){close();return}const b=e.target.closest('button');if(!b)return;
@@ -315,6 +345,7 @@ document.addEventListener('click',e=>{
   else if('new' in d){backToManage=false;editor(null)}
   else if('set' in d)settings();
   else if('manage' in d)manage();
+  else if('meteo' in d)meteoSheet();
   else if('all' in d){showAll=!showAll;render()}
   else if(d.room){room=room===d.room?'':d.room;render()}
   else if(d.tab){const t=d.tab;if(t===tab)return;
@@ -325,7 +356,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
-function apply(st){if(!st)return;tasks=st.tasks||[];names=st.names||names;loaded=true;if(!$('#layer .ov'))render();ajouts()}
+function apply(st){if(!st)return;const all=st.tasks||[];meteo={};for(const x of all)if(String(x.id).startsWith('_meteo_'))meteo[x.who]=x;tasks=all.filter(x=>!String(x.id).startsWith('_'));names=st.names||names;loaded=true;if(!$('#layer .ov'))render();ajouts()}
 // Tâches ajoutées après coup : ajoutées une seule fois, si aucune n'existe encore.
 const AJOUTS=[['ajouts-cuisine-1',[
   ['microondes','Nettoyer le micro-ondes','Ménage',{kind:'every',every:30,label:'une fois par mois'},3],
