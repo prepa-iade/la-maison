@@ -135,7 +135,7 @@ function bilan(all){
   const days={};for(const e of ev.slice(0,300)){const d=ymd(new Date(e.ts));(days[d]??=[]).push(e)}
   for(const [d,arr] of Object.entries(days)){
     const lab=d===td?'Aujourd\'hui':d===add(td,-1)?'Hier':parse(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-    h+=`<h2 style="text-transform:capitalize">${esc(lab)} <small>${arr.length}</small></h2><div class="list">`+arr.map(e=>`<div class="task" style="${cv(e.t.cat)};grid-template-columns:auto minmax(0,1fr)"><span class="chip">${icon(e.t.cat)}</span><span><span class="name">${esc(e.t.name)}</span><span class="meta" style="margin-top:4px"><span>${new Date(e.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span>${e.by?`<span>${esc(nm(e.by))}</span>`:''}</span></span></div>`).join('')+'</div>';
+    h+=`<h2 style="text-transform:capitalize">${esc(lab)} <small>${arr.length}</small></h2><div class="list">`+arr.map(e=>`<div class="task" style="${cv(e.t.cat)}"><span class="chip">${icon(e.t.cat)}</span><span><span class="name">${esc(e.t.name)}</span><span class="meta" style="margin-top:4px"><span>${new Date(e.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span>${e.by?`<span>${esc(nm(e.by))}</span>`:''}</span></span><button class="undo" data-undo="${esc(e.t.id)}" data-ts="${e.ts}">Annuler</button></div>`).join('')+'</div>';
   }
   return h;
 }
@@ -180,12 +180,20 @@ async function save(t,prev){
 }
 function done(id,by){
   const t=tasks.find(x=>x.id===id);if(!t)return;const prev={...t};const td=today();
-  const now=Date.now();const n={...t,lastAt:now,lastBy:by||me||'',log:(t.log||(t.lastAt?[[t.lastAt,t.lastBy||'']]:[])).filter(l=>l[0]>now-90*864e5).concat([[now,by||me||'']]).slice(-90)};
+  const now=Date.now();const n={...t,lastAt:now,lastBy:by||me||'',log:(t.log||(t.lastAt?[[t.lastAt,t.lastBy||'']]:[])).filter(l=>l[0]>now-90*864e5).concat([[now,by||me||'',t.next??null,t.vi||0]]).slice(-90)};
   if(t.kind!=='need')n.next=nextAfter(t,td);
   if(t.vars&&t.vars.length)n.vi=((t.vi||0)+1)%t.vars.length;
   const row=document.querySelector(`.task[data-id="${CSS.escape(id)}"]`);
   if(row){row.querySelector('.chk').classList.add('on');row.classList.add('gone')}
   setTimeout(()=>{save(n,prev);toast(n.next?`Bravo. Prochaine fois : ${fmt(n.next)}`:'Bravo.',()=>save(prev))},row?380:0);
+}
+function undoLog(id,ts){
+  const t=tasks.find(x=>x.id===id);if(!t)return;const prev={...t};
+  const log=(t.log||(t.lastAt?[[t.lastAt,t.lastBy||'']]:[]));const e=log.find(l=>l[0]===ts);if(!e)return;
+  const rest=log.filter(l=>l!==e);const n={...t,log:rest};
+  if(ts===t.lastAt){const p=rest[rest.length-1];n.lastAt=p?p[0]:null;n.lastBy=p?p[1]:'';
+    if(e.length>2)n.next=e[2];if(e.length>3)n.vi=e[3];}
+  save(n,prev);toast(`« ${t.name} » décoché`+(n.next&&ts===t.lastAt?` : prévu ${fmt(n.next)}`:''),()=>save(prev));
 }
 function snooze(id,d){const t=tasks.find(x=>x.id===id);if(!t)return;const prev={...t};save({...t,next:add(today(),d)},prev);toast('Reporté au '+fmt(add(today(),d)),()=>save(prev))}
 function close(){$('#layer .ov')?.remove()}
@@ -251,6 +259,7 @@ document.addEventListener('click',e=>{
   else if('all' in d){showAll=!showAll;render()}
   else if(d.room){room=room===d.room?'':d.room;render()}
   else if(d.tab){tab=d.tab;local.set('tab',tab);render()}
+  else if(d.undo){if(!d.sure){d.sure=1;b.textContent='Sûr ?';b.classList.add('sure');return}b.disabled=true;undoLog(d.undo,+d.ts)}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 

@@ -47,6 +47,7 @@ h2 small{color:var(--soft);font-weight:800;font-size:15px}
 .chk svg{opacity:.25}
 .chk.on{background:var(--ok);border-color:var(--ok);color:#fff}.chk.on svg{opacity:1}
 @media(hover:hover){.chk:hover{border-color:var(--ok);color:var(--ok)}.chk:hover svg{opacity:1}}
+.undo{background:none;border:2px solid var(--line);border-radius:12px;min-height:40px;padding:0 12px;font-weight:800;color:var(--soft);font-size:14px}.undo.sure{border-color:var(--late);color:var(--late)}
 .calm{background:var(--card);border-radius:22px;padding:22px 18px;text-align:center;font-weight:800;color:var(--soft)}
 .more{display:block;width:100%;margin-top:22px;background:none;border:2px dashed var(--line);border-radius:18px;min-height:52px;font-weight:800;color:var(--soft)}
 .fab{position:fixed;right:18px;bottom:22px;width:62px;height:62px;border-radius:22px;border:0;background:var(--brand);color:#fff;box-shadow:0 12px 26px -10px rgba(90,70,220,.7);display:grid;place-items:center;z-index:5}
