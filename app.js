@@ -63,7 +63,7 @@ const call=(fn,...a)=>new Promise((ok,ko)=>{
 });
 
 let tasks=[],names={a:'',b:''},loaded=false,showAll=false,me=local.get('me')||'';
-const nm=p=>names[p]||(p==='a'?'Personne 1':'Personne 2');
+const nm=p=>p==='ab'?nm('a')+' et '+nm('b'):names[p]||(p==='a'?'Personne 1':'Personne 2');
 
 function nextAfter(t,from){
   if(t.kind==='every')return add(from,Math.max(1,+t.every||1));
@@ -119,19 +119,19 @@ function item(t,td){
   <button class="body" data-open="${esc(t.id)}"><span class="name">${esc(t.name)}</span>${bar}<span class="meta">${bits.join('')}</span></button>
   <button class="chk" data-done="${esc(t.id)}" aria-label="${t.check?'Vérifié':'Fait'} : ${esc(t.name)}">${CHECK}</button></div>`;
 }
-let room='';let tab=local.get('tab')||'jour';
+let room='';let tab='jour';
 const TIC=(()=>{const sv=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;return{
  jour:sv('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
  sem:sv('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7 14h10"/>'),
  mois:sv('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01"/>'),
  an:sv('<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/><path d="M12 8v4l2.5 2"/>'),
  bilan:sv('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')}})();
-const TABS=[['jour','Jour'],['sem','Semaine'],['mois','Mois'],['an','Année'],['bilan','Bilan']];
+const TABS=[['jour','Aujourd\'hui'],['sem','Semaine'],['mois','Mois'],['an','Année'],['bilan','Bilan']];
 function period(t){
   if(t.kind==='need')return 'sem';
   if(t.kind==='season')return 'an';
   if(/semaine/.test(t.label||''))return 'sem';
-  const n=span(t);return n<=2?'jour':n<=14?'sem':n<=60?'mois':'an';
+  const n=span(t);return n<=2?'sem':n<=14?'sem':n<=60?'mois':'an';
 }
 function bilan(all){
   const ev=[];for(const t of all){if(room&&t.cat!==room)continue;for(const [ts,by] of (t.log||(t.lastAt?[[t.lastAt,t.lastBy]]:[])))ev.push({ts,by,t})}
@@ -149,6 +149,21 @@ function bilan(all){
   }
   return h;
 }
+function todayView(all,td){
+  const vis=all.filter(t=>!room||t.cat===room);
+  const sec=(h,arr)=>arr.length?`<h2>${h} <small>${arr.length}</small></h2><div class="list">${arr.map(x=>item(x,td)).join('')}</div>`:'';
+  const late=vis.filter(t=>t.next&&t.next<td).sort((a,b)=>a.next<b.next?-1:1);
+  const now=vis.filter(t=>t.next===td);
+  const tom=vis.filter(t=>t.next===add(td,1));
+  const doneToday=[];for(const t of vis)for(const [ts,by] of (t.log||(t.lastAt?[[t.lastAt,t.lastBy]]:[])))if(ymd(new Date(ts))===td)doneToday.push({ts,by,t});
+  doneToday.sort((a,b)=>b.ts-a.ts);
+  let h=room?`<p class="note" style="margin:6px 4px 0">Seulement : ${esc(room)} · <button class="more" style="display:inline;width:auto;min-height:0;margin:0;border:0;padding:0;text-decoration:underline" data-room="${room}">tout afficher</button></p>`:'';
+  h+=sec('En retard',late);
+  h+=now.length?sec('Aujourd\'hui',now):(late.length?'':'<h2>Aujourd\'hui</h2><div class="calm">Tout est fait pour aujourd\'hui. Bravo !</div>');
+  if(doneToday.length)h+=`<h2>Déjà fait <small>${doneToday.length}</small></h2><div class="list">`+doneToday.map(e=>`<div class="task fait" style="${cv(e.t.cat)}"><span class="chip">${icon(e.t.cat)}</span><span><span class="name">${esc(e.t.name)}</span><span class="meta" style="margin-top:4px"><span>${new Date(e.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span>${e.by?`<span>${esc(nm(e.by))}</span>`:''}</span></span><button class="undo" data-undo="${esc(e.t.id)}" data-ts="${e.ts}">Annuler</button></div>`).join('')+'</div>';
+  h+=sec('Demain',tom);
+  return h;
+}
 const avg=arr=>{const v=arr.map(t=>fresh(t,today())).filter(x=>x!==null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*100):100};
 function render(){
   const td=today();
@@ -161,9 +176,10 @@ function render(){
   $('#title').textContent=p>=80?'La maison brille':p>=50?'Ça tient la route':'Un petit coup de main ?';
   $('#sub').textContent=due.length?(due.length===1?'Une tâche à faire aujourd\'hui':due.length+' tâches à faire aujourd\'hui'):'Rien à faire aujourd\'hui';
   $('#rooms').innerHTML=CATS.map(c=>{const a=avg(all.filter(t=>t.cat===c));return `<button class="room" data-room="${c}" aria-pressed="${room===c}" style="${cv(c)}"><span class="ic">${icon(c,18)}</span><b>${c}<small>${a}%</small></b><span class="mini"><span style="width:${a}%;background:var(--c)"></span></span></button>`}).join('');
-  $('#tabs').innerHTML=TABS.map(([k,l])=>{const n=k==='bilan'?0:all.filter(t=>period(t)===k&&t.next&&t.next<=td&&(!room||t.cat===room)).length;return `<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${TIC[k]}${l}${n?`<i>${n}</i>`:''}</button>`}).join('');
+  $('#tabs').innerHTML=TABS.map(([k,l])=>{const n=k==='jour'?all.filter(t=>t.next&&t.next<=td&&(!room||t.cat===room)).length:0;return `<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${TIC[k]}${l}${n?`<i>${n}</i>`:''}</button>`}).join('');
   $('.fab').hidden=tab==='bilan';
   if(tab==='bilan'){$('#main').innerHTML=bilan(all);return}
+  if(tab==='jour'){$('#main').innerHTML=todayView(all,td);return}
   const vis=all.filter(t=>period(t)===tab&&(!room||t.cat===room));
   const now=vis.filter(t=>t.next&&t.next<=td).sort((a,b)=>a.next<b.next?-1:1);
   const next=vis.filter(t=>t.next&&t.next>td).sort((a,b)=>a.next<b.next?-1:1);
@@ -213,11 +229,11 @@ function open(id){
   const t=tasks.find(x=>x.id===id);if(!t)return;
   const last=t.lastAt?`Dernière fois : ${fmt(ymd(new Date(t.lastAt)))}${t.lastBy?' par '+nm(t.lastBy):''}`:'Pas encore faite ici';
   const o=sheet(`<h3>${esc(t.name)}</h3><div class="note">${esc(freq(t))} · ${esc(last)}</div>
-  <div class="menu">${names.a||names.b?`<div class="two"><button class="go" data-x="a">Fait par ${esc(nm('a'))}</button><button class="go" data-x="b">Fait par ${esc(nm('b'))}</button></div>`:'<button class="go" data-x="done">C\'est fait</button>'}
+  <div class="menu">${names.a||names.b?`<div class="two"><button class="go" data-x="a">Fait par ${esc(nm('a'))}</button><button class="go" data-x="b">Fait par ${esc(nm('b'))}</button></div><button class="go" data-x="ab">Fait tous les deux</button>`:'<button class="go" data-x="done">C\'est fait</button>'}
   ${t.kind!=='need'?'<div class="two"><button data-x="s1">Plutôt demain</button><button data-x="s3">Dans 3 jours</button></div>':''}
   <button data-x="edit">Modifier</button></div>`);
   o.querySelector('.menu').onclick=e=>{const x=e.target.closest('button')?.dataset.x;if(!x)return;close();
-    if(x==='a'||x==='b')done(id,x);if(x==='done')done(id);if(x==='s1')snooze(id,1);if(x==='s3')snooze(id,3);if(x==='edit')editor(id)};
+    if(x==='a'||x==='b'||x==='ab')done(id,x);if(x==='done')done(id);if(x==='s1')snooze(id,1);if(x==='s3')snooze(id,3);if(x==='edit')editor(id)};
 }
 function editor(id){
   const t=id?tasks.find(x=>x.id===id):{name:'',cat:'Ménage',kind:'every',every:7,who:'',next:today(),vars:[]};if(!t)return;
