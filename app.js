@@ -116,6 +116,12 @@ function item(t,td){
   <button class="chk" data-done="${esc(t.id)}" aria-label="${t.check?'Vérifié':'Fait'} : ${esc(t.name)}">${CHECK}</button></div>`;
 }
 let room='';let tab=local.get('tab')||'jour';
+const TIC=(()=>{const sv=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;return{
+ jour:sv('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+ sem:sv('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7 14h10"/>'),
+ mois:sv('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01"/>'),
+ an:sv('<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/><path d="M12 8v4l2.5 2"/>'),
+ bilan:sv('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')}})();
 const TABS=[['jour','Jour'],['sem','Semaine'],['mois','Mois'],['an','Année'],['bilan','Bilan']];
 function period(t){
   if(t.kind==='need')return 'sem';
@@ -148,10 +154,10 @@ function render(){
   const p=avg(all);const C=2*Math.PI*44;
   $('#ring').innerHTML=`<svg viewBox="0 0 104 104" width="100%" height="100%"><circle cx="52" cy="52" r="44" fill="none" stroke="var(--track)" stroke-width="12"/><circle cx="52" cy="52" r="44" fill="none" stroke="${fcol(p/100)}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}"/></svg><b>${p}%</b>`;
   const due=all.filter(t=>t.next&&t.next<=td);
-  $('#title').textContent=p>=80?'La maison brille':p>=50?'Ça tient la route':'Un petit coup de main ?';
+  $('#title').textContent=p>=80?'La maison brille':p>=50?'Ça tient la route':'Un petit coup de main ?';
   $('#sub').textContent=due.length?(due.length===1?'Une tâche à faire aujourd\'hui':due.length+' tâches à faire aujourd\'hui'):'Rien à faire aujourd\'hui';
-  $('#rooms').innerHTML=CATS.map(c=>{const a=avg(all.filter(t=>t.cat===c));return `<button class="room" data-room="${c}" aria-pressed="${room===c}" style="${cv(c)}"><span class="ic">${icon(c,22)}</span><b>${c}</b><span class="mini"><span style="width:${a}%;background:var(--c)"></span></span><small>${a} %</small></button>`}).join('');
-  $('#tabs').innerHTML=TABS.map(([k,l])=>{const n=all.filter(t=>period(t)===k&&t.next&&t.next<=td&&(!room||t.cat===room)).length;return `<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}${n?`<i>${n}</i>`:''}</button>`}).join('');
+  $('#rooms').innerHTML=CATS.map(c=>{const a=avg(all.filter(t=>t.cat===c));return `<button class="room" data-room="${c}" aria-pressed="${room===c}" style="${cv(c)}"><span class="ic">${icon(c,18)}</span><b>${c}<small>${a}%</small></b><span class="mini"><span style="width:${a}%;background:var(--c)"></span></span></button>`}).join('');
+  $('#tabs').innerHTML=TABS.map(([k,l])=>{const n=k==='bilan'?0:all.filter(t=>period(t)===k&&t.next&&t.next<=td&&(!room||t.cat===room)).length;return `<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${TIC[k]}${l}${n?`<i>${n}</i>`:''}</button>`}).join('');
   $('.fab').hidden=tab==='bilan';
   if(tab==='bilan'){$('#main').innerHTML=bilan(all);return}
   const vis=all.filter(t=>period(t)===tab&&(!room||t.cat===room));
@@ -276,3 +282,4 @@ render();refresh();
 setInterval(()=>{if(document.visibilityState==='visible')refresh()},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
 }
+
