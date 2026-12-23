@@ -205,7 +205,8 @@ const MT={aide:['a besoin d\'un coup de main','#e2552f','Besoin d\'un coup de ma
 const live=p=>{const x=meteo[p];return x&&x.etat&&Date.now()-x.at<3*864e5?x:null};
 const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<60?'à l\'instant':m<1440?'il y a '+Math.round(m/60)+' h':'il y a '+Math.round(m/1440)+' j'};
 const ok=t=>!cat||t.cat===cat;
-const sortN=(a,b)=>{const x=N(a),y=N(b);return x<y?-1:x>y?1:0};
+// À date égale, la tâche qui attend depuis le plus longtemps passe en premier.
+const sortN=(a,b)=>{const x=N(a),y=N(b);return x<y?-1:x>y?1:a.next<b.next?-1:a.next>b.next?1:0};
 function chips(count){
   return `<div class="chips" role="group" aria-label="Catégorie">`+[['','Tout'],...CATS.map(c=>[c,c])].map(([k,l])=>{const n=count(k);return `<button data-cat="${k}" aria-pressed="${cat===k}" style="${k?cv(k):''}">${l}${n?` <b>${n}</b>`:''}</button>`}).join('')+'</div>';
 }
