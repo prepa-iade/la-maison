@@ -10,7 +10,6 @@ const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const today=()=>ymd(new Date());
 const add=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
-const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const fr=(d,o)=>d.toLocaleDateString('fr-FR',o);
 const fmt=s=>fr(parse(s),{weekday:'short',day:'numeric',month:'short'});
 const cap=s=>s[0].toUpperCase()+s.slice(1);
@@ -79,6 +78,21 @@ const season=w=>Math.floor(((+w[0].slice(0,2)+9)%12)/3);
 const span=t=>t.kind==='every'?Math.max(1,+t.every||1):t.kind==='week'?Math.max(1,Math.round(7/Math.max(1,(t.days||[]).length))):120;
 const period=t=>t.kind==='need'?3:t.kind==='season'?2:/semaine/.test(t.label||'')||span(t)<=14?0:span(t)<=60?1:2;
 const logOf=t=>t.log||(t.lastAt?[[t.lastAt,t.lastBy||'']]:[]);
+/* ---------- vacances ----------
+   Une seule fiche « _vacances » : list = [[premier jour d'absence, jour du retour]], modes = {tâche: 'saute'|'retour'}.
+   Les dates des tâches ne sont jamais modifiées : N(t) calcule la date à afficher, donc tout se corrige ou s'annule. */
+let vac={list:[],modes:{}};
+const MODE0={machine:'saute',etendre:'saute',plier:'saute',voiture:'retour'};
+const mode=(t,m=vac.modes)=>m[t.id]||MODE0[t.id]||(t.kind==='week'||t.kind==='every'&&span(t)<=7?'saute':'retour');
+function shift(t,n,v=vac){
+  const td=today();
+  for(const [f,to] of v.list)if(n&&n<to&&(n>=f||td>=f)){if(mode(t,v.modes)==='retour')n=to;else while(n&&n<to)n=nextAfter(t,n)}
+  return n;
+}
+// Une tâche pas faite le jour prévu passe simplement à aujourd'hui, sans notion de retard.
+const N=t=>{const n=t.next&&shift(t,t.next),td=today();return n?n<td?td:n:null};
+const trip=()=>vac.list.find(x=>x[1]>today());
+const away=d=>vac.list.some(([f,to])=>d>=f&&d<to);
 function buildSeed(){
   const td=today();
   return SEED.map(([id,name,cat,o])=>{const {off,...r}=o;const t={id,name,cat,who:'',vars:[],vi:0,check:false,...r};
@@ -111,6 +125,7 @@ let tasks=[],names={a:'',b:''},meteo={},loaded=false,tab='jour',cat='',by='cat',
 let me=local.get(MEK)??(GAS?'':'a');
 const nm=p=>p==='ab'?nm('a')+' et '+nm('b'):names[p]||(p==='a'?'Personne 1':'Personne 2');
 function apply(st){if(!st)return;const all=st.tasks||[];meteo={};for(const x of all)if(String(x.id).startsWith('_meteo_'))meteo[x.who]=x;
+  const v=all.find(x=>x.id==='_vacances');vac={list:v&&v.list||[],modes:v&&v.modes||{}};
   tasks=all.filter(x=>!String(x.id).startsWith('_'));names=st.names||names;loaded=true;render();fond()}
 // Les écritures partent l'une après l'autre ; une lecture commencée avant une écriture est ignorée.
 let ver=0,pending=0,chain=Promise.resolve();
@@ -127,6 +142,10 @@ const put=t=>{const i=tasks.findIndex(x=>x.id===t.id);i<0?tasks.push(t):tasks[i]
 const drop=id=>{tasks=tasks.filter(x=>x.id!==id)};
 const get=id=>tasks.find(x=>x.id===id);
 function save(t,prev){put(t);render();write('saveTask',t,()=>prev?put(prev):drop(t.id))}
+
+function saveVac(list,modes){const prev=vac,old=add(today(),-400);
+  vac={list:list.filter(x=>x[1]>old).sort((a,b)=>a[0]<b[0]?-1:1),modes};render();
+  write('saveTask',{id:'_vacances',name:'Vacances',cat:'_',kind:'need',...vac},()=>{vac=prev})}
 
 /* ---------- dessins ---------- */
 const sv=(p,n=24)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -186,30 +205,31 @@ const MT={aide:['a besoin d\'un coup de main','#e2552f','Besoin d\'un coup de ma
 const live=p=>{const x=meteo[p];return x&&x.etat&&Date.now()-x.at<3*864e5?x:null};
 const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<60?'à l\'instant':m<1440?'il y a '+Math.round(m/60)+' h':'il y a '+Math.round(m/1440)+' j'};
 const ok=t=>!cat||t.cat===cat;
-const sortN=(a,b)=>a.next<b.next?-1:a.next>b.next?1:0;
+const sortN=(a,b)=>{const x=N(a),y=N(b);return x<y?-1:x>y?1:0};
 function chips(count){
   return `<div class="chips" role="group" aria-label="Catégorie">`+[['','Tout'],...CATS.map(c=>[c,c])].map(([k,l])=>{const n=count(k);return `<button data-cat="${k}" aria-pressed="${cat===k}" style="${k?cv(k):''}">${l}${n?` <b>${n}</b>`:''}</button>`}).join('')+'</div>';
 }
-function row(t,td){
-  const b=[];let l='';
-  if(t.next&&t.next<td){const d=diff(t.next,td);l=d===1?'prévu hier':`prévu il y a ${d} jours`}
+function row(t){
+  const b=[];
   if(t.vars&&t.vars.length)b.push(t.vars[(t.vi||0)%t.vars.length]);
   b.push(freq(t));if(t.who)b.push(nm(t.who));
-  return `<div class="row" data-id="${esc(t.id)}" style="${cv(t.cat)}">${icon(t)}<button class="t" data-open="${esc(t.id)}"><b>${esc(t.name)}</b>${l?`<small class="l">${l}</small>`:`<small>${esc(b.join(' · '))}</small>`}</button><button class="chk" data-done="${esc(t.id)}" aria-label="${t.check?'Vérifié':'Fait'} : ${esc(t.name)}">${CHECK}</button></div>`;
+  return `<div class="row" data-id="${esc(t.id)}" style="${cv(t.cat)}">${icon(t)}<button class="t" data-open="${esc(t.id)}"><b>${esc(t.name)}</b><small>${esc(b.join(' · '))}</small></button><button class="chk" data-done="${esc(t.id)}" aria-label="${t.check?'Vérifié':'Fait'} : ${esc(t.name)}">${CHECK}</button></div>`;
 }
 const doneRow=e=>`<div class="row fait" style="${cv(e.t.cat)}">${icon(e.t)}<div class="t"><b>${esc(e.t.name)}</b><small>${new Date(e.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}${e.by?' · '+esc(nm(e.by)):''}</small></div><button class="txt" data-undo="${esc(e.t.id)}" data-ts="${e.ts}" aria-label="Annuler : ${esc(e.t.name)}">Annuler</button></div>`;
 const pill=t=>`<button data-open="${esc(t.id)}" style="${cv(t.cat)}">${icon(t)}<span>${esc(t.name)}</span></button>`;
-const dayRow=(d,arr)=>`<div class="day"><div><b>${parse(d).getDate()}</b>${fr(parse(d),{weekday:'long'})}</div><div class="pills">${arr.length?arr.map(pill).join(''):'<span class="note" style="padding:10px 0">Rien de prévu</span>'}</div></div>`;
+const dayRow=(d,arr)=>`<div class="day"><div><b>${parse(d).getDate()}</b>${fr(parse(d),{weekday:'long'})}</div><div class="pills">${arr.length?arr.map(pill).join(''):`<span class="note" style="padding:10px 0">${away(d)?'En vacances':'Rien de prévu'}</span>`}</div></div>`;
 const events=()=>{const ev=[];for(const t of tasks)for(const [ts,w] of logOf(t))ev.push({ts,by:w,t});return ev.sort((a,b)=>b.ts-a.ts)};
+const jourLong=d=>fr(parse(d),{weekday:'long',day:'numeric',month:'long'});
+const vacBar=(v,td)=>`<button class="mot" data-vac><i style="background:#f2b51d"></i><span><b>${v[0]<=td?'En vacances':'Départ '+fmt(v[0])}</b>, retour ${fmt(v[1])} <span class="note">Modifier</span></span></button>`;
 const V={
 jour(td,due,doneEv){
-  const vis=due.filter(ok).sort(sortN),late=vis.filter(t=>t.next<td),now=vis.filter(t=>t.next===td),dn=doneEv.filter(e=>ok(e.t)),tom=tasks.filter(t=>ok(t)&&t.next===add(td,1));
+  const vis=due.filter(ok).sort(sortN),dn=doneEv.filter(e=>ok(e.t)),tom=tasks.filter(t=>ok(t)&&N(t)===add(td,1));
   const o=me==='a'?'b':'a',x=me&&live(o);
   let h=x&&(x.etat!=='ok'||x.mot)?`<button class="mot" data-meteo><i style="background:${MT[x.etat][1]}"></i><span><b>${esc(nm(o))} ${MT[x.etat][0]}</b>${x.mot?' : « '+esc(x.mot)+' »':''} <span class="note">${ago(x.at)}</span></span></button>`:'';
+  const v=trip();if(v&&v[0]<=add(td,14))h+=vacBar(v,td);
   h+=chips(k=>due.filter(t=>!k||t.cat===k).length);
-  if(late.length)h+=`<h2 class="late">En retard</h2>`+late.map(t=>row(t,td)).join('');
-  if(now.length)h+=`<h2>Aujourd'hui</h2>`+now.map(t=>row(t,td)).join('');
-  if(!vis.length)h+=`<p class="empty">${cat?'Rien à faire en '+cat.toLowerCase()+' aujourd\'hui.':'Tout est fait. Bonne fin de journée !'}</p>`;
+  if(vis.length)h+=`<h2>Aujourd'hui</h2>`+vis.map(row).join('');
+  if(!vis.length)h+=`<p class="empty">${cat?'Rien à faire en '+cat.toLowerCase()+' aujourd\'hui.':v&&v[0]<=td?'Bonnes vacances ! Les tâches reprennent '+jourLong(v[1])+'.':'Tout est fait. Bonne fin de journée !'}</p>`;
   if(dn.length)h+=`<h2>Déjà fait</h2>`+dn.map(doneRow).join('');
   if(tom.length)h+=`<h2>Demain</h2><div class="pills" style="padding-top:8px">${tom.map(pill).join('')}</div>`;
   return h;
@@ -217,14 +237,15 @@ jour(td,due,doneEv){
 venir(td){
   const end=add(td,7),vis=tasks.filter(ok),daily=vis.filter(t=>t.kind==='every'&&+t.every===1),rest=vis.filter(t=>!daily.includes(t)),days={};
   for(let i=1;i<=7;i++)days[add(td,i)]=[];
-  for(const t of rest){let d=t.next;if(d&&d<=td)d=nextAfter(t,td);while(d&&d<=end){days[d].push(t);d=nextAfter(t,d)}}
-  const after=rest.filter(t=>t.next&&t.next>end).sort(sortN),m=add(td,31),need=rest.filter(t=>t.kind==='need');
-  const li=a=>a.map(t=>`<div class="row" style="${cv(t.cat)}">${icon(t)}<button class="t" data-open="${esc(t.id)}"><b>${esc(t.name)}</b><small>${esc(freq(t))}</small></button><span class="note" style="text-align:end">${fr(parse(t.next),{day:'numeric',month:'short'})}${t.next.slice(0,4)!==td.slice(0,4)?'<br>'+t.next.slice(0,4):''}</span></div>`).join('');
+  for(const t of rest){let d=N(t);if(d&&d<=td)d=shift(t,nextAfter(t,td));while(d&&d<=end){days[d].push(t);d=shift(t,nextAfter(t,d))}}
+  const after=rest.filter(t=>N(t)>end).sort(sortN),m=add(td,31),need=rest.filter(t=>t.kind==='need');
+  const li=a=>a.map(t=>`<div class="row" style="${cv(t.cat)}">${icon(t)}<button class="t" data-open="${esc(t.id)}"><b>${esc(t.name)}</b><small>${esc(freq(t))}</small></button><span class="note" style="text-align:end">${fr(parse(N(t)),{day:'numeric',month:'short'})}${N(t).slice(0,4)!==td.slice(0,4)?'<br>'+N(t).slice(0,4):''}</span></div>`).join('');
   const s=(t,a)=>a.length?`<h2>${t}</h2>`+li(a):'';
-  return chips(()=>0)+'<h2>Les 7 prochains jours</h2>'+Object.entries(days).map(([d,a])=>dayRow(d,a)).join('')
-    +(daily.length?`<h2>Et tous les jours</h2><div class="pills" style="padding-top:8px">${daily.map(pill).join('')}</div>`:'')
+  const v=trip();
+  return (v?vacBar(v,td):'<button class="btn" data-vac style="margin-top:14px">Partir en vacances</button>')+chips(()=>0)+'<h2>Les 7 prochains jours</h2>'+Object.entries(days).map(([d,a])=>dayRow(d,a)).join('')
+    +(daily.length?`<h2>Et tous les jours${Object.keys(days).some(away)?', sauf en vacances':''}</h2><div class="pills" style="padding-top:8px">${daily.map(pill).join('')}</div>`:'')
     +(need.length?`<h2>Quand il faut</h2><div class="pills" style="padding-top:8px">${need.map(pill).join('')}</div>`:'')
-    +s('Dans le mois',after.filter(t=>t.next<=m))+s('Plus tard',after.filter(t=>t.next>m));
+    +s('Dans le mois',after.filter(t=>N(t)<=m))+s('Plus tard',after.filter(t=>N(t)>m));
 },
 bilan(td){
   const ev=events(),mo=Date.now()-30*864e5,p={a:0,b:0};
@@ -244,7 +265,7 @@ taches(){
 function allList(){
   const td=today(),f=tasks.filter(t=>plain(t.name).includes(plain(q.trim()))).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
   const gs=by==='cat'?[...new Set(CATS.concat(tasks.map(t=>t.cat)))].map(c=>[c,f.filter(t=>t.cat===c),c]):['Chaque semaine','Chaque mois','Dans l\'année','Quand il faut'].map((l,i)=>[l,f.filter(t=>period(t)===i)]);
-  const when=t=>!t.next?'':t.next<td?' · en retard':t.next===td?' · aujourd\'hui':' · '+fmt(t.next);
+  const when=t=>{const x=N(t);return !x?'':x===td?' · aujourd\'hui':' · '+fmt(x)};
   const h=gs.filter(g=>g[1].length||(g[2]&&!q)).map(([l,a,c])=>`<h2>${esc(l)}</h2>`+a.map(t=>`<div class="row" style="${cv(t.cat)}">${icon(t)}<button class="t" data-edit="${esc(t.id)}"><b>${esc(t.name)}</b><small>${esc(freq(t)+when(t))} · ${PN[poids(t)]}</small></button><span></span></div>`).join('')+(c&&!q?`<button class="txt" data-new="${esc(c)}">Ajouter dans ${esc(c)}</button>`:'')).join('');
   return h||'<p class="empty">Aucune tâche ne correspond.</p>';
 }
@@ -257,10 +278,10 @@ function render(){
   if(!loaded)return;
   $('#who').innerHTML=(me?[me,me==='a'?'b':'a']:['a','b']).map(p=>{const x=live(p);return `<button class="av" data-meteo aria-label="Météo de ${esc(nm(p))} : ${x?MT[x.etat][2]:'non indiquée'}">${esc(names[p]?[...names[p]][0].toUpperCase():p==='a'?'1':'2')}<i style="${x?'background:'+MT[x.etat][1]:''}"></i></button>`}).join('')
     +`<button class="av" data-set aria-label="Réglages">${sv('<circle cx="12" cy="12" r="3"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/><circle cx="12" cy="12" r="6.500"/>')}</button>`;
-  const due=tasks.filter(t=>t.next&&t.next<=td),de=events().filter(e=>ymd(new Date(e.ts))===td),nd=new Set(de.map(e=>e.t.id)).size,late=due.filter(t=>t.next<td).length;
-  const j=tab==='jour';$('#head').classList.toggle('flat',!j);
-  $('#title').textContent=j?(!due.length?'Tout est fait':'Encore '+due.length+(due.length>1?' tâches':' tâche')):HEAD[tab][0];
-  $('#sub').textContent=j?(nd?nd+(nd>1?' faites':' faite'):'Rien de coché')+' aujourd\'hui'+(late?', '+late+' en retard':''):tab==='taches'?tasks.length+' en tout, touche pour modifier':HEAD[tab][1];
+  const due=tasks.filter(t=>t.next&&N(t)<=td),de=events().filter(e=>ymd(new Date(e.ts))===td),nd=new Set(de.map(e=>e.t.id)).size;
+  const j=tab==='jour',v=trip(),off=v&&v[0]<=td;$('#head').classList.toggle('flat',!j);
+  $('#title').textContent=j?(!due.length?(off?'En vacances':'Tout est fait'):'Encore '+due.length+(due.length>1?' tâches':' tâche')):HEAD[tab][0];
+  $('#sub').textContent=j&&off&&!nd?'Retour '+jourLong(v[1]):j?(nd?nd+(nd>1?' faites':' faite'):'Rien de coché')+' aujourd\'hui':tab==='taches'?tasks.length+' en tout, touche pour modifier':HEAD[tab][1];
   $('#house').innerHTML=j?house(nd,nd+due.length,lit>=0&&nd>lit):'';lit=nd;
   if(tab==='taches'&&document.activeElement?.id==='q'){$('#all').innerHTML=allList();return}
   $('#main').innerHTML=V[tab](td,due,de)+(GAS?'':'<p class="eg">Version d\'essai avec des données d\'exemple, remises à zéro chaque jour. Vos vraies tâches ne sont pas touchées.</p>');
@@ -283,7 +304,7 @@ function done(id,w=me,ago=0){
   setTimeout(()=>{save(n,prev);
     const acts=[['Annuler',()=>save(prev,n)]];
     if(me&&w===me)acts.unshift(['À deux',()=>{const c=get(id)||n,m={...c,lastBy:c.lastAt===ts?'ab':c.lastBy,log:c.log.map(l=>l[0]===ts?[l[0],'ab',...l.slice(2)]:l)};save(m,c);toast('Noté pour vous deux')}]);
-    toast(n.next?'Fait. Prochaine fois '+fmt(n.next):'Fait.',...acts)},el?300:0);
+    toast(n.next?'Fait. Prochaine fois '+fmt(N(n)):'Fait.',...acts)},el?300:0);
 }
 function undoLog(id,ts){
   const t=get(id);if(!t)return;const prev={...t},log=logOf(t),e=log.find(l=>l[0]===ts);if(!e)return;
@@ -291,7 +312,7 @@ function undoLog(id,ts){
   if(ts===t.lastAt){const p=rest.at(-1);n.lastAt=p?p[0]:null;n.lastBy=p?p[1]:'';if(e.length>2)n.next=e[2];if(e.length>3)n.vi=e[3]}
   save(n,prev);toast('Décoché : '+t.name,['Rétablir',()=>save(prev,n)]);
 }
-function snooze(id,d){const t=get(id);if(!t)return;const prev={...t},n={...t,next:add(today(),d)};save(n,prev);toast('Reporté à '+fmt(n.next),['Annuler',()=>save(prev,n)])}
+function snooze(id,d){const t=get(id);if(!t)return;const prev={...t},n={...t,next:add(today(),d)};save(n,prev);toast('Reporté à '+fmt(N(n)),['Annuler',()=>save(prev,n)])}
 
 /* ---------- retour du téléphone : 0 = Aujourd'hui, 1 = autre onglet, 2 = fiche ---------- */
 const H=GAS&&google.script.history?{push:l=>google.script.history.push({lv:l}),on:f=>google.script.history.setChangeHandler(e=>f(e&&e.state))}
@@ -334,12 +355,13 @@ function editor(id,cat0){
   <div data-k="every"><label for="eE">Une fois tous les</label><div class="two"><input id="eE" type="number" min="1" inputmode="numeric" value="${ev/u[0]}"><select id="eU" aria-label="Unité">${UN.slice().reverse().map(x=>`<option value="${x[0]}" ${x===u?'selected':''}>${x[2]}</option>`).join('')}</select></div></div>
   <div data-k="week"><div class="lab">Quels jours ?</div>${seg('eJ',[1,2,3,4,5,6,0].map(d=>[d,WD[d]]),t.days||[])}</div>
   <div data-k="season"><div class="lab">Quelles saisons ?</div>${seg('eS',SA.map((s,i)=>[i,s[0]]),s0)}</div>
-  <div data-k="every week season"><label for="eD">Prochaine fois</label><input id="eD" type="date" value="${esc(t.next||'')}"></div>
+  <div data-k="every week season"><label for="eD">Prochaine fois</label><input id="eD" type="date" value="${esc(N(t)||'')}">
+  ${id?`<div class="lab">Pendant les vacances</div>${seg('eA',[['saute','Annulée'],['retour','À faire au retour']],mode(t))}`:''}</div>
   <div class="lab">Effort</div>${seg('eP',[1,2,3].map(v=>[v,cap(PN[v])]),poids(t))}
   <div class="lab">Qui s'en occupe ?</div>${seg('eW',[['','Peu importe'],['a',nm('a')],['b',nm('b')]],t.who||'')}
   <label for="eV">À tour de rôle (facultatif)</label><input id="eV" value="${esc((t.vars||[]).join(', '))}" placeholder="chambre enfant, chambre parents" autocomplete="off">
   <button class="btn main">Enregistrer</button>${id?'<button type="button" class="btn red" id="eX">Supprimer la tâche</button>':''}</form>`);
-  const g=s=>o.querySelector(s).value.trim(),vK=pick(o,'eK',()=>sync()),vC=pick(o,'eC'),vJ=pick(o,'eJ',null,true),vS=pick(o,'eS',null,true),vP=pick(o,'eP'),vW=pick(o,'eW');
+  const g=s=>o.querySelector(s).value.trim(),vK=pick(o,'eK',()=>sync()),vC=pick(o,'eC'),vJ=pick(o,'eJ',null,true),vS=pick(o,'eS',null,true),vP=pick(o,'eP'),vW=pick(o,'eW'),vA=id&&pick(o,'eA');
   const sync=()=>{for(const d of o.querySelectorAll('[data-k]'))d.hidden=!d.dataset.k.split(' ').includes(vK())};sync();
   if(id)o.querySelector('#eX').onclick=()=>{close();drop(id);render();write('deleteTask',id,()=>put(t));toast('Supprimée : '+t.name,['Rétablir',()=>save(t)])};
   o.querySelector('#ed').onsubmit=e=>{e.preventDefault();const kind=vK(),name=g('#eN');if(!name)return;
@@ -349,10 +371,31 @@ function editor(id,cat0){
     if(kind==='season'){const s=vS().map(Number);if(!s.length){toast('Choisis au moins une saison.');return}n.windows=s.map(i=>(t.windows||[]).find(w=>season(w)===i)||SA[i][1])}
     const key=x=>JSON.stringify([x.kind,x.kind==='every'&&+x.every,x.kind==='week'&&[...x.days||[]].sort(),x.kind==='season'&&x.windows]),changed=key(n)!==key(t);
     if(changed||!id)n.label='';
-    n.next=kind==='need'?null:g('#eD')||today();
+    const d0=g('#eD')||today();n.next=kind==='need'?null:id&&d0===N(t)?t.next:d0;
     // Rythme changé sans toucher à la date : on recale sur le prochain jour qui convient.
     if(changed&&n.next&&n.next===t.next&&(kind==='week'&&!n.days.includes(parse(n.next).getDay())||kind==='season'))n.next=nextAfter(n,add(today(),-1));
-    close();save(n,id?t:null);toast(id?'Modifié':'Ajouté'+(n.next?', prévu '+fmt(n.next):''))};
+    const a0=id&&mode(t);close();if(id&&vA()!==a0)saveVac(vac.list,{...vac.modes,[id]:vA()});save(n,id?t:null);toast(id?'Modifié':'Ajouté'+(n.next?', prévu '+fmt(N(n)):''))};
+}
+function vacances(){
+  const td=today(),cur=trip(),on=cur&&cur[0]<=td,past=vac.list.filter(x=>x!==cur),modes={...vac.modes};
+  const o=sheet(`<h3>${on?'En vacances':cur?'Vacances prévues':'Partir en vacances'}</h3><p class="note">Aucune tâche ne s'affiche pendant l'absence.</p>
+  <form id="vf"><div class="duo"><div><label for="vF">Départ</label><input id="vF" type="date" required value="${cur?cur[0]:td}"></div><div><label for="vT">Retour</label><input id="vT" type="date" required value="${cur?cur[1]:add(td,7)}"></div></div>
+  <p class="note" style="margin-top:6px">Les tâches s'arrêtent le jour du départ et reprennent le jour du retour.</p><div id="vL"></div>
+  <button class="btn main">Enregistrer</button>${on?'<button type="button" class="btn" id="vE">Je suis déjà rentré</button>':cur?'<button type="button" class="btn red" id="vE">Annuler ces vacances</button>':''}</form>`);
+  const F=o.querySelector('#vF'),T=o.querySelector('#vT'),L=o.querySelector('#vL');
+  const hit=t=>{let d=shift(t,t.next,{list:past,modes});if(!d)return false;if(td>=F.value&&d<T.value)return true;while(d&&d<F.value)d=nextAfter(t,d);return !!d&&d<T.value};
+  const list=()=>{
+    if(!F.value||!T.value||T.value<=F.value){L.innerHTML='<p class="note" style="margin-top:18px">Le retour doit être après le départ.</p>';return}
+    const a=tasks.filter(t=>t.next&&hit(t)).sort((x,y)=>x.name.localeCompare(y.name,'fr')),g=(m,l,n)=>{const x=a.filter(t=>mode(t,modes)===m);
+      return `<div class="lab">${l}</div><p class="note" style="margin:-4px 0 8px">${n}</p><div class="pills">${x.map(t=>`<button type="button" data-mv="${esc(t.id)}" style="${cv(t.cat)}">${icon(t)}<span>${esc(t.name)}</span></button>`).join('')||'<span class="note">Aucune</span>'}</div>`};
+    L.innerHTML=a.length?g('retour','À faire au retour','Elles t\'attendent le '+jourLong(T.value)+'.')+g('saute','Annulées','Elles sautent, puis reprennent leur rythme.')+'<p class="note" style="margin-top:12px">Touche une tâche pour la changer de groupe. Ton choix est gardé pour les prochaines vacances.</p>':'<p class="note" style="margin-top:18px">Aucune tâche ne tombe pendant ces dates.</p>'};
+  list();F.onchange=T.onchange=list;
+  L.onclick=e=>{const b=e.target.closest('[data-mv]');if(!b)return;const t=get(b.dataset.mv);if(!t)return;modes[t.id]=mode(t,modes)==='saute'?'retour':'saute';list()};
+  o.querySelector('#vf').onsubmit=e=>{e.preventDefault();const f=F.value,to=T.value;
+    if(to<=f){toast('Le retour doit être après le départ.');return}
+    if(to<=td){toast('Le retour doit être après aujourd\'hui.');return}
+    close();saveVac([...past,[f,to]],modes);toast(f<=td?'Bonnes vacances ! Reprise '+fmt(to):'Vacances notées, du '+fmt(f)+' au '+fmt(to))};
+  if(cur)o.querySelector('#vE').onclick=()=>{const prev=vac;close();saveVac(on&&cur[0]<td?[...past,[cur[0],td]]:past,vac.modes);toast(on?'Bon retour ! Les tâches ont repris.':'Vacances annulées',['Rétablir',()=>saveVac(prev.list,prev.modes)])};
 }
 function meteoSheet(){
   if(!me){settings();return}
@@ -376,7 +419,8 @@ function settings(){
   const o=sheet(`<h3>Réglages</h3><form id="st"><label for="sA">Prénom 1</label><input id="sA" value="${esc(names.a)}" autocomplete="off"><label for="sB">Prénom 2</label><input id="sB" value="${esc(names.b)}" autocomplete="off">
   <div class="lab">Ce téléphone est celui de</div>${seg('sM',[['a',nm('a')],['b',nm('b')]],me)}<p class="note" style="margin-top:6px">Quand tu coches une tâche, elle est notée à ce prénom.</p>
   <div class="lab">Thème</div>${seg('sT',[['','Auto'],['jour','Jour'],['nuit','Nuit']],local.get(THK)||'')}
-  <button class="btn main">Enregistrer</button>${GAS?'':'<button type="button" class="btn" id="sR">Remettre l\'exemple à zéro</button>'}</form>`);
+  <button type="button" class="btn" data-vac style="margin-top:22px">Vacances</button>
+  <button class="btn main" style="margin-top:8px">Enregistrer</button>${GAS?'':'<button type="button" class="btn" id="sR">Remettre l\'exemple à zéro</button>'}</form>`);
   const vM=pick(o,'sM',null,false,true),vT=pick(o,'sT',()=>{local.set(THK,vT());setTheme(vT())});
   if(!GAS)o.querySelector('#sR').onclick=()=>{close();lit=-1;write('reset',undefined,()=>{})};
   o.querySelector('#st').onsubmit=e=>{e.preventDefault();me=vM();local.set(MEK,me);const n={a:o.querySelector('#sA').value.trim(),b:o.querySelector('#sB').value.trim()},prev=names;close();
@@ -391,6 +435,7 @@ document.addEventListener('click',e=>{
   else if('new' in d)editor(null,d.new);
   else if('set' in d)settings();
   else if('meteo' in d)meteoSheet();
+  else if('vac' in d)vacances();
   else if('cat' in d){cat=d.cat;render()}
   else if(d.by){by=d.by;render()}
   else if(d.undo)undoLog(d.undo,+d.ts);

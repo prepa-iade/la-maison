@@ -38,14 +38,12 @@ header.flat{padding-bottom:18px}header.flat::after{display:none}
 .chips [aria-pressed=true]{background:var(--ink);color:var(--paper)}.chips [aria-pressed=true] b{color:inherit}
 
 h2{font-size:20px;margin:22px 0 4px}
-h2.late{color:var(--late)}
 .row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);min-height:66px;transition:opacity .3s,transform .3s}
 .row.gone{opacity:0;transform:translateX(24px)}
 .row>svg{color:var(--c);width:30px;height:30px;justify-self:center}
 .row .t{align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:9px 0;width:100%}
 .row b{font-weight:600;font-size:17px;line-height:1.25}
 .row small,.note{color:var(--soft);font-size:14px}
-.row small.l{color:var(--late);font-weight:600}
 .chk{width:48px;height:48px;border-radius:50%;border:2.5px solid var(--act);display:grid;place-items:center;color:var(--act)}
 .chk svg{opacity:0}.chk.on{background:var(--ok);border-color:var(--ok);color:var(--paper)}.chk.on svg{opacity:1}
 @media(hover:hover){.chk:hover svg{opacity:1}}
@@ -86,6 +84,7 @@ nav .plus{width:52px;justify-self:center;border-radius:50%;background:var(--roof
 .btn{display:block;width:100%;min-height:52px;border-radius:14px;font-weight:700;text-align:center;background:var(--fill);margin-top:8px}
 .btn.main{background:var(--act);color:var(--onact);margin-top:22px}.btn.red{background:none;color:var(--late)}
 .two{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo label{margin-top:16px}
 .toast{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:480px;background:var(--ink);color:var(--paper);border-radius:14px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:4px;min-height:56px;font-weight:500;font-size:15px;z-index:6}
 .toast span{flex:1}.toast button{min-height:44px;padding:0 10px;font-weight:700;color:light-dark(#ffd34d,#14527a)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
