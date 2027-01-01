@@ -126,7 +126,8 @@ const call=(fn,a)=>new Promise((ok,ko)=>{
 const MEK=GAS?'me':'maison56-me',THK=GAS?'theme':'maison56-theme';
 let tasks=[],names={a:'',b:''},meteo={},loaded=false,tab='jour',cat='',by='cat',q='',lit=-1;
 let me=local.get(MEK)??(GAS?'':'a');
-const nm=p=>p==='ab'?nm('a')+' et '+nm('b'):names[p]||(p==='a'?'Personne 1':'Personne 2');
+// « x » : fait par quelqu'un d'autre. La tâche avance normalement, mais le bilan ne compte que a, b et ab.
+const nm=p=>p==='x'?'quelqu\'un d\'autre':p==='ab'?nm('a')+' et '+nm('b'):names[p]||(p==='a'?'Personne 1':'Personne 2');
 function apply(st){if(!st)return;const all=st.tasks||[];meteo={};for(const x of all)if(String(x.id).startsWith('_meteo_'))meteo[x.who]=x;
   const v=all.find(x=>x.id==='_vacances');vac={list:v&&v.list||[],modes:v&&v.modes||{}};
   tasks=all.filter(x=>!String(x.id).startsWith('_'));names=st.names||names;loaded=true;render();fond()}
@@ -257,7 +258,7 @@ bilan(td){
   const tot=p.a+p.b,pa=tot?Math.round(p.a/tot*100):50;
   let h=`<div class="bal"><h2 style="margin:0">${!tot?'L\'effort partagé':pa>=40&&pa<=60?'C\'est plutôt équilibré':'Un peu plus porté par '+esc(nm(pa>60?'a':'b'))}</h2>`
     +(tot?`<div class="bar" role="img" aria-label="Répartition de l'effort entre ${esc(nm('a'))} et ${esc(nm('b'))}"><span style="width:${pa}%">${pa>14?esc(nm('a')):''}</span><span style="width:${100-pa}%">${pa<86?esc(nm('b')):''}</span></div>`:'')
-    +`<p class="note" style="margin:0">${tot?'Effort des 30 derniers jours. Une tâche lourde compte plus qu\'une légère, une tâche faite à deux compte pour moitié chacun.':'Pas encore assez de tâches cochées avec un prénom.'}</p></div>`+chips(()=>0);
+    +`<p class="note" style="margin:0">${tot?'Effort des 30 derniers jours. Une tâche lourde compte plus qu\'une légère, une tâche faite à deux compte pour moitié chacun, une tâche faite par quelqu\'un d\'autre ne compte pas.':'Pas encore assez de tâches cochées avec un prénom.'}</p></div>`+chips(()=>0);
   const days={};for(const e of ev.filter(e=>ok(e.t)).slice(0,300))(days[ymd(new Date(e.ts))]??=[]).push(e);
   for(const [d,a] of Object.entries(days))h+=`<h2>${d===td?'Aujourd\'hui':d===add(td,-1)?'Hier':cap(fr(parse(d),{weekday:'long',day:'numeric',month:'long'}))}</h2>`+a.map(doneRow).join('');
   return h+(ev.length?'':'<p class="empty">Chaque tâche faite apparaîtra ici.</p>');
@@ -294,7 +295,7 @@ function render(){
 /* ---------- actions ---------- */
 let tt;
 function toast(msg,...acts){
-  clearTimeout(tt);$('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');
+  clearTimeout(tt);$('.toast')?.remove();const d=document.createElement('div');d.className='toast'+(acts.length>2?' large':'');d.setAttribute('role','status');
   const s=document.createElement('span');s.textContent=msg;d.append(s);
   for(const [l,f] of acts){const b=document.createElement('button');b.textContent=l;b.onclick=()=>{d.remove();f()};d.append(b)}
   $('#layer').append(d);tt=setTimeout(()=>d.remove(),acts.length?6000:2500);
@@ -307,7 +308,8 @@ function done(id,w=me,ago=0){
   const el=document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);if(el){el.querySelector('.chk').classList.add('on');el.classList.add('gone')}
   setTimeout(()=>{save(n,prev);
     const acts=[['Annuler',()=>save(prev,n)]];
-    if(me&&w===me)acts.unshift(['À deux',()=>{const c=get(id)||n,m={...c,lastBy:c.lastAt===ts?'ab':c.lastBy,log:c.log.map(l=>l[0]===ts?[l[0],'ab',...l.slice(2)]:l)};save(m,c);toast('Noté pour vous deux')}]);
+    const par=(k,msg)=>()=>{const c=get(id)||n,m={...c,lastBy:c.lastAt===ts?k:c.lastBy,log:c.log.map(l=>l[0]===ts?[l[0],k,...l.slice(2)]:l)};save(m,c);toast(msg)};
+    if(me&&w===me)acts.unshift(['À deux',par('ab','Noté pour vous deux')],['Quelqu\'un d\'autre',par('x','Noté, sans compter dans le bilan')]);
     toast(n.next?'Fait. Prochaine fois '+fmt(N(n)):'Fait.',...acts)},el?300:0);
 }
 function undoLog(id,ts){
@@ -343,7 +345,7 @@ function open(id){
   const last=t.lastAt?'dernière fois '+fmt(ymd(new Date(t.lastAt)))+(t.lastBy?' par '+nm(t.lastBy):''):'pas encore faite';
   const o=sheet(`<h3>${esc(t.name)}</h3><p class="note">${esc(cap(freq(t)))}, ${esc(last)}</p>
   <div class="lab">C'est fait</div>${seg('oD',[[0,'Aujourd\'hui'],[1,'Hier']],0)}
-  <div class="seg" id="oW" style="margin-top:8px">${(names.a||names.b?[['a',nm('a')],['b',nm('b')],['ab','À deux']]:[['','Valider']]).map(([k,l])=>`<button data-w="${k}" style="min-height:56px;background:var(--ok);color:var(--paper)">${esc(l)}</button>`).join('')}</div>
+  <div class="seg" id="oW" style="margin-top:8px">${(names.a||names.b?[['a',nm('a')],['b',nm('b')],['ab','À deux'],['x','Quelqu\'un d\'autre']]:[['','Valider']]).map(([k,l])=>`<button data-w="${k}" style="min-height:56px;${k==='x'?'flex-basis:100%':'background:var(--ok);color:var(--paper)'}">${esc(l)}</button>`).join('')}</div>
   ${t.kind!=='need'?`<div class="lab">Reporter</div><div class="seg">${[[1,'Demain'],[3,'Dans 3 jours'],[7,'Dans 7 jours']].map(([d,l])=>`<button data-s="${d}">${l}</button>`).join('')}</div>`:''}
   <button class="btn" data-edit="${esc(id)}" style="margin-top:22px">Modifier la tâche</button>`);
   const d=pick(o,'oD');

@@ -86,5 +86,5 @@ nav .plus{width:52px;justify-self:center;border-radius:50%;background:var(--roof
 .two{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo label{margin-top:16px}
 .toast{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:480px;background:var(--ink);color:var(--paper);border-radius:14px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:4px;min-height:56px;font-weight:500;font-size:15px;z-index:6}
-.toast span{flex:1}.toast button{min-height:44px;padding:0 10px;font-weight:700;color:light-dark(#ffd34d,#14527a)}
+.toast span{flex:1}.toast.large{flex-wrap:wrap;justify-content:space-between;padding-top:12px}.toast.large span{flex:1 0 100%}.toast button{min-height:44px;padding:0 10px;font-weight:700;color:light-dark(#ffd34d,#14527a)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
