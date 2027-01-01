@@ -56,9 +56,12 @@ const poids=t=>+t.poids||POIDS[t.id]||2,PN={1:'léger',2:'moyen',3:'lourd'};
 const CATS=['Linge','Repas','Ménage'],WD=['dim','lun','mar','mer','jeu','ven','sam'];
 
 /* ---------- dates et fréquences ---------- */
-function nextAfter(t,from){
+// Une tâche décalée (ou faite) la veille d'un de ses jours fixes remplace ce jour-là : pas deux jours de suite,
+// sauf si la tâche a elle-même des jours qui se suivent (le conteneur par exemple). strict : le premier jour fixe, sans cette règle.
+const suivis=ds=>ds.some(d=>ds.includes((d+1)%7));
+function nextAfter(t,from,strict){
   if(t.kind==='every')return add(from,Math.max(1,+t.every||1));
-  if(t.kind==='week'){const ds=t.days||[];if(!ds.length)return add(from,7);for(let i=1;i<=7;i++){const s=add(from,i);if(ds.includes(parse(s).getDay()))return s}}
+  if(t.kind==='week'){const ds=t.days||[];if(!ds.length)return add(from,7);for(let i=1;i<=7;i++){const s=add(from,i);if(ds.includes(parse(s).getDay())&&(strict||i>1||suivis(ds)))return s}}
   if(t.kind==='season'){const y=+from.slice(0,4);let best=null;
     for(const yy of [y,y+1])for(const w of t.windows||[]){const s=yy+'-'+w[0];if(s>from&&(!best||s<best))best=s}
     return best}
@@ -96,7 +99,7 @@ const away=d=>vac.list.some(([f,to])=>d>=f&&d<to);
 function buildSeed(){
   const td=today();
   return SEED.map(([id,name,cat,o])=>{const {off,...r}=o;const t={id,name,cat,who:'',vars:[],vi:0,check:false,...r};
-    t.next=t.kind==='need'?null:t.kind==='every'?add(td,off):nextAfter(t,add(td,-1));return t});
+    t.next=t.kind==='need'?null:t.kind==='every'?add(td,off):nextAfter(t,add(td,-1),true);return t});
 }
 
 /* ---------- stockage : Google Apps Script, ou exemple local ---------- */
@@ -374,7 +377,7 @@ function editor(id,cat0){
     if(changed||!id)n.label='';
     const d0=g('#eD')||today();n.next=kind==='need'?null:id&&d0===N(t)?t.next:d0;
     // Rythme changé sans toucher à la date : on recale sur le prochain jour qui convient.
-    if(changed&&n.next&&n.next===t.next&&(kind==='week'&&!n.days.includes(parse(n.next).getDay())||kind==='season'))n.next=nextAfter(n,add(today(),-1));
+    if(changed&&n.next&&n.next===t.next&&(kind==='week'&&!n.days.includes(parse(n.next).getDay())||kind==='season'))n.next=nextAfter(n,add(today(),-1),true);
     const a0=id&&mode(t);close();if(id&&vA()!==a0)saveVac(vac.list,{...vac.modes,[id]:vA()});save(n,id?t:null);toast(id?'Modifié':'Ajouté'+(n.next?', prévu '+fmt(N(n)):''))};
 }
 function vacances(){
